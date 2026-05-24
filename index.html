@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>自动化低功耗拉线位移计安装实训 - 现场实操版</title>
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap');
+  :root {
+    --bg-primary: #1a1a2e; --bg-secondary: #16213e; --bg-card: #1e2a45;
+    --bg-hover: #253355; --accent-cyan: #00d4aa; --accent-blue: #0ea5e9;
+    --accent-orange: #f59e0b; --accent-red: #ef4444; --accent-green: #22c55e;
+    --text-primary: #e8eaf0; --text-secondary: #94a3b8; --text-dim: #64748b;
+    --border: #2d3a56;
+  }
+  body { font-family: 'Noto Sans SC', -apple-system, sans-serif; background: var(--bg-primary); color: var(--text-primary); overflow: hidden; height: 100vh; width: 100vw; user-select: none; }
+  .screen { display: none; width: 100%; height: 100%; position: absolute; top: 0; left: 0; }
+  .screen.active { display: flex; }
+  #startScreen { flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 50%, #0f1b3d 100%); }
+  .start-bg-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(0,212,170,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0,212,170,0.03) 1px, transparent 1px); background-size: 40px 40px; animation: gridMove 20s linear infinite; }
+  @keyframes gridMove { 0%{transform:translate(0,0)} 100%{transform:translate(40px,40px)} }
+  .start-content { position: relative; z-index: 1; text-align: center; max-width: 900px; width: 95%; }
+  .start-icon { width: 120px; height: 120px; margin: 0 auto 20px; background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue)); border-radius: 30px; display: flex; align-items: center; justify-content: center; font-size: 56px; box-shadow: 0 10px 40px rgba(0,212,170,0.2); animation: float 3s ease-in-out infinite; }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+  .start-title { font-size: 34px; font-weight: 900; margin-bottom: 6px; background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .start-subtitle { font-size: 15px; color: var(--text-secondary); margin-bottom: 16px; font-weight: 300; }
+  #startDiagramCanvas { display: block; margin: 0 auto 16px; width: 100%; max-width: 680px; height: auto; border-radius: 12px; border: 1px solid var(--border); background: var(--bg-primary); }
+  .start-steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 6px; max-width: 900px; margin: 0 auto 20px; padding: 0 10px; }
+  .start-step-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 4px; font-size: 10px; color: var(--text-secondary); text-align: center; transition: all 0.3s; }
+  .start-step-item:hover { border-color: var(--accent-cyan); color: var(--accent-cyan); box-shadow: 0 0 20px rgba(0,212,170,0.3); }
+  .start-step-num { display: inline-block; width: 20px; height: 20px; line-height: 20px; background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue)); color: var(--bg-primary); border-radius: 50%; font-size: 10px; font-weight: 700; margin-bottom: 3px; }
+  .btn-start { padding: 14px 50px; font-size: 18px; font-weight: 700; background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue)); color: var(--bg-primary); border: none; border-radius: 14px; cursor: pointer; transition: all 0.3s; letter-spacing: 2px; }
+  .btn-start:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 8px 30px rgba(0,212,170,0.4); }
+  #gameScreen { flex-direction: column; background: var(--bg-primary); }
+  .top-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 20px; background: var(--bg-secondary); border-bottom: 1px solid var(--border); flex-shrink: 0; z-index: 10; }
+  .top-bar-left { display: flex; align-items: center; gap: 16px; }
+  .top-bar-title { font-size: 15px; font-weight: 700; color: var(--accent-cyan); white-space: nowrap; }
+  .top-bar-center { display: flex; align-items: center; gap: 18px; }
+  .stat-item { display: flex; align-items: center; gap: 5px; font-size: 13px; }
+  .stat-icon { font-size: 16px; }
+  .stat-value { font-weight: 700; color: var(--accent-cyan); }
+  .stat-label { color: var(--text-dim); font-size: 11px; }
+  .progress-bar-container { width: 220px; height: 7px; background: var(--bg-card); border-radius: 4px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent-cyan), var(--accent-blue)); border-radius: 4px; transition: width 0.5s ease; }
+  .progress-text { font-size: 11px; color: var(--text-dim); white-space: nowrap; }
+  .btn-hint { padding: 5px 12px; font-size: 11px; background: transparent; color: var(--accent-orange); border: 1px solid var(--accent-orange); border-radius: 6px; cursor: pointer; transition: all 0.3s; }
+  .btn-hint:hover { background: rgba(245,158,11,0.1); }
+  .btn-hint:disabled { opacity: 0.4; cursor: not-allowed; }
+  .game-body { display: flex; flex: 1; overflow: hidden; }
+  .toolbar { width: 150px; background: var(--bg-secondary); border-right: 1px solid var(--border); padding: 12px 10px; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; flex-shrink: 0; }
+  .toolbar-title { font-size: 11px; font-weight: 700; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; text-align: center; }
+  .tool-item { display: flex; align-items: center; gap: 6px; padding: 8px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; cursor: grab; transition: all 0.3s; font-size: 12px; }
+  .tool-item:hover { border-color: var(--accent-cyan); background: var(--bg-hover); box-shadow: 0 0 20px rgba(0,212,170,0.3); }
+  .tool-item:active { cursor: grabbing; }
+  .tool-item.used { opacity: 0.3; pointer-events: none; cursor: default; border-color: transparent; }
+  .tool-item.correct-flash { border-color: var(--accent-green); background: rgba(34,197,94,0.1); box-shadow: 0 0 15px rgba(34,197,94,0.3); }
+  .tool-item.wrong-flash { border-color: var(--accent-red); background: rgba(239,68,68,0.1); animation: shake 0.5s; }
+  .tool-emoji { font-size: 20px; flex-shrink: 0; }
+  .tool-name { font-size: 11px; color: var(--text-secondary); line-height: 1.3; }
+  .canvas-area { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+  #gameCanvas { display: block; border-radius: 8px; }
+  .step-info { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); background: rgba(30,42,69,0.95); border: 1px solid var(--border); border-radius: 12px; padding: 10px 22px; text-align: center; max-width: 500px; width: 90%; backdrop-filter: blur(10px); }
+  .step-info-title { font-size: 14px; font-weight: 700; color: var(--accent-cyan); margin-bottom: 3px; }
+  .step-info-desc { font-size: 11px; color: var(--text-secondary); line-height: 1.5; }
+  .hint-panel { position: absolute; top: 14px; right: 14px; background: rgba(30,42,69,0.95); border: 1px solid var(--accent-orange); border-radius: 10px; padding: 12px 16px; max-width: 280px; font-size: 11px; color: var(--accent-orange); line-height: 1.5; display: none; backdrop-filter: blur(10px); box-shadow: 0 0 15px rgba(245,158,11,0.15); }
+  .hint-panel.show { display: block; animation: fadeIn 0.3s; }
+  .hint-panel-title { font-weight: 700; margin-bottom: 3px; font-size: 12px; }
+  .feedback-overlay { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); padding: 16px 32px; border-radius: 14px; font-size: 18px; font-weight: 700; pointer-events: none; opacity: 0; transition: opacity 0.3s; backdrop-filter: blur(10px); }
+  .feedback-overlay.correct { background: rgba(34,197,94,0.15); border: 2px solid var(--accent-green); color: var(--accent-green); box-shadow: 0 0 30px rgba(34,197,94,0.2); }
+  .feedback-overlay.wrong { background: rgba(239,68,68,0.15); border: 2px solid var(--accent-red); color: var(--accent-red); box-shadow: 0 0 30px rgba(239,68,68,0.2); }
+  .feedback-overlay.show { opacity: 1; }
+  .right-panel { width: 200px; background: var(--bg-secondary); border-left: 1px solid var(--border); padding: 14px; overflow-y: auto; flex-shrink: 0; }
+  .right-panel-title { font-size: 11px; font-weight: 700; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; text-align: center; }
+  .step-list-item { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; margin-bottom: 3px; font-size: 11px; color: var(--text-dim); transition: all 0.3s; }
+  .step-list-item.active { background: rgba(0,212,170,0.1); color: var(--accent-cyan); font-weight: 700; }
+  .step-list-item.completed { color: var(--accent-green); }
+  .step-list-item.completed .step-list-num { background: var(--accent-green); color: #fff; }
+  .step-list-num { width: 20px; height: 20px; line-height: 20px; text-align: center; background: var(--bg-card); border-radius: 50%; font-size: 9px; font-weight: 700; flex-shrink: 0; }
+  .step-list-item.active .step-list-num { background: var(--accent-cyan); color: var(--bg-primary); }
+  .end-icon { font-size: 72px; margin-bottom: 16px; animation: float 3s ease-in-out infinite; }
+  .end-title { font-size: 32px; font-weight: 900; margin-bottom: 6px; background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .end-subtitle { font-size: 14px; color: var(--text-secondary); margin-bottom: 28px; }
+  .end-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 32px; }
+  .end-stat-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 16px; text-align: center; }
+  .end-stat-value { font-size: 28px; font-weight: 900; background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .end-stat-label { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+  .end-grade { font-size: 64px; font-weight: 900; margin-bottom: 6px; }
+  .end-grade-label { font-size: 13px; color: var(--text-secondary); margin-bottom: 24px; }
+  .end-stars { font-size: 32px; margin-bottom: 24px; letter-spacing: 6px; }
+  .btn-restart { padding: 12px 44px; font-size: 16px; font-weight: 700; background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue)); color: var(--bg-primary); border: none; border-radius: 12px; cursor: pointer; transition: all 0.3s; letter-spacing: 2px; }
+  .btn-restart:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 8px 30px rgba(0,212,170,0.4); }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 50%{transform:translateX(5px)} 75%{transform:translateX(-5px)} }
+  .drag-ghost { position: fixed; pointer-events: none; z-index: 1000; padding: 6px 14px; background: rgba(30,42,69,0.95); border: 2px solid var(--accent-cyan); border-radius: 8px; font-size: 13px; color: var(--accent-cyan); font-weight: 700; box-shadow: 0 8px 30px rgba(0,0,0,0.4); backdrop-filter: blur(10px); transform: translate(-50%,-50%); }
+  .end-popup { position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 520px; max-width: 95vw; background: linear-gradient(135deg, rgba(26,26,46,0.97), rgba(22,33,62,0.97)); border: 1px solid var(--border); border-radius: 18px; box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 40px rgba(0,212,170,0.1); z-index: 1000; display: none; overflow: hidden; backdrop-filter: blur(16px); }
+  .end-popup.show { display: block; animation: popupIn .4s ease; }
+  @keyframes popupIn { from{opacity:0;transform:translate(-50%,-50%) scale(0.9)} to{opacity:1;transform:translate(-50%,-50%) scale(1)} }
+  .end-popup-titlebar { display: flex; align-items: center; justify-content: space-between; padding: 10px 18px; background: rgba(0,212,170,0.08); border-bottom: 1px solid var(--border); cursor: move; user-select: none; }
+  .end-popup-title { font-size: 14px; font-weight: 700; color: var(--accent-cyan); }
+  .end-popup-btns { display: flex; gap: 6px; }
+  .end-popup-btn { width: 28px; height: 28px; background: rgba(255,255,255,0.06); border: 1px solid var(--border); border-radius: 6px; color: var(--text-secondary); font-size: 14px; font-weight: 700; cursor: pointer; transition: all .2s; display: flex; align-items: center; justify-content: center; }
+  .end-popup-btn:hover { background: rgba(0,212,170,0.15); color: var(--accent-cyan); }
+  .end-popup-body { padding: 28px 24px 24px; text-align: center; }
+  .end-minimized-bar { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); padding: 10px 24px; background: linear-gradient(135deg, rgba(26,26,46,0.95), rgba(22,33,62,0.95)); border: 1px solid var(--accent-cyan); border-radius: 10px; color: var(--accent-cyan); font-size: 13px; font-weight: 600; cursor: pointer; z-index: 1000; box-shadow: 0 4px 20px rgba(0,0,0,0.4); animation: fadeIn .3s ease; }
+  .end-minimized-bar:hover { background: rgba(0,212,170,0.15); }
+  #gameScreen.behind-popup { display: flex !important; pointer-events: auto; }
+</style>
+</head>
+<body>
+
+<div id="startScreen" class="screen active">
+  <div class="start-bg-grid"></div>
+  <div class="start-content">
+    <div class="start-icon">📏</div>
+    <div class="start-title">拉线位移计安装实训</div>
+    <div class="start-subtitle">低功耗拉绳式位移传感器 · 现场标准施工步骤</div>
+    <canvas id="startDiagramCanvas" width="680" height="320"></canvas>
+    <div class="start-steps" id="startStepsList"></div>
+    <button class="btn-start" onclick="startGame()">开 始 安 装</button>
+  </div>
+</div>
+
+<div id="gameScreen" class="screen">
+  <div class="top-bar">
+    <div class="top-bar-left"><div class="top-bar-title">📏 拉线位移计安装</div></div>
+    <div class="top-bar-center">
+      <div class="stat-item"><span class="stat-icon">⭐</span><span class="stat-value" id="scoreDisplay">0</span><span class="stat-label">分</span></div>
+      <div class="stat-item"><span class="stat-icon">⏱️</span><span class="stat-value" id="timerDisplay">00:00</span></div>
+      <div class="progress-bar-container"><div class="progress-bar-fill" id="progressBar" style="width:0%"></div></div>
+      <span class="progress-text" id="progressText">0/10</span>
+    </div>
+    <div class="top-bar-right"><button class="btn-hint" id="hintBtn" onclick="showHint()">💡 提示</button></div>
+  </div>
+  <div class="game-body">
+    <div class="toolbar" id="toolbar"><div class="toolbar-title">工具 / 部件</div></div>
+    <div class="canvas-area" id="canvasArea">
+      <canvas id="gameCanvas"></canvas>
+      <div class="step-info" id="stepInfo"><div class="step-info-title" id="stepInfoTitle"></div><div class="step-info-desc" id="stepInfoDesc"></div></div>
+      <div class="hint-panel" id="hintPanel"><div class="hint-panel-title">💡 操作提示</div><div id="hintText"></div></div>
+      <div class="feedback-overlay" id="feedbackOverlay"></div>
+    </div>
+    <div class="right-panel"><div class="right-panel-title">安装步骤</div><div id="stepList"></div></div>
+  </div>
+</div>
+
+<div id="endScreen" class="end-popup">
+  <div class="end-popup-titlebar">
+    <span class="end-popup-title">🏆 安装完成 — 评分结果</span>
+    <div class="end-popup-btns">
+      <button class="end-popup-btn" onclick="minimizeEndScreen()" title="最小化">─</button>
+      <button class="end-popup-btn" onclick="closeEndScreen()" title="关闭并重新开始">✕</button>
+    </div>
+  </div>
+  <div class="end-popup-body">
+    <div class="end-icon">🎉</div>
+    <div class="end-title">安装完成!</div>
+    <div class="end-subtitle">拉线位移计已成功安装并校准</div>
+    <div class="end-stars" id="endStars"></div>
+    <div class="end-grade" id="endGrade"></div>
+    <div class="end-grade-label">综合评级</div>
+    <div class="end-stats">
+      <div class="end-stat-card"><div class="end-stat-value" id="endScore">0</div><div class="end-stat-label">总得分</div></div>
+      <div class="end-stat-card"><div class="end-stat-value" id="endTime">00:00</div><div class="end-stat-label">总用时</div></div>
+      <div class="end-stat-card"><div class="end-stat-value" id="endAccuracy">0%</div><div class="end-stat-label">操作准确率</div></div>
+    </div>
+    <button class="btn-restart" onclick="restartGame()">再 来 一 次</button>
+  </div>
+</div>
+<div id="endScreenMinimized" class="end-minimized-bar" onclick="restoreEndScreen()" style="display:none;">🏆 安装完成 — 点击查看评分</div>
+
+<script>
+const STEPS = [
+  { id:1, title:'点位确定', desc:'基准端：传感器装在稳定结构（支护桩、冠梁、稳定墙体）。位移端：拉绳固定在变形结构（边坡坡面、围护墙、基坑侧壁）。拉线方向与位移方向一致，尽量水平。', hint:'拖拽「📍 定位标记」到基准端（左·稳定结构）和位移端（右·变形结构）。拉线方向与位移方向一致！', tool:{emoji:'📍',name:'定位标记'}, score:120 },
+  { id:2, title:'安装传感器主体', desc:'清理安装面，打磨平整。用膨胀螺栓固定传感器底座，拧紧，保证完全不动。传感器出线口对准位移方向，避免拉绳侧向受力。', hint:'拖拽「🔧 传感器本体」到左侧基准面安装位置。出线口对准位移方向！', tool:{emoji:'🔧',name:'传感器本体'}, score:120 },
+  { id:3, title:'固定拉线端头', desc:'在变形结构上打孔，安装膨胀挂钩/锚固钉。拉绳挂钩挂牢，预紧拉直，不能松弛也不要过度紧绷。拉线角度偏差≤10°。', hint:'拖拽「🔗 拉线端头」到右侧变形体位置。拉绳预紧拉直，角度偏差≤10°！', tool:{emoji:'🔗',name:'拉线端头'}, score:130 },
+  { id:4, title:'布线与供电', desc:'线缆穿PE管保护，避免日晒、碾压、拉扯。内置锂电池装入电池仓，扣紧防水盖。无线模块（LoRa/4G）装在高处，保证信号。', hint:'拖拽「🔋 锂电池+PE管」到设备区域。内置锂电池+LoRa/4G模块！', tool:{emoji:'🔋',name:'电池+无线模块'}, score:110 },
+  { id:5, title:'防水密封', desc:'传感器出线口、接头打防水密封胶。接线盒密封，线缆接头缠防水胶带。露天安装可加防雨罩。', hint:'拖拽「💧 防水密封」到传感器和接线处。密封胶+防水胶带+防雨罩！', tool:{emoji:'💧',name:'防水密封'}, score:100 },
+  { id:6, title:'零点校准 ⭐', desc:'安装完成后静置10~30分钟。后台清零置零，记录初始值。测试拉动拉绳，数据正常变化。零点校准是精度的关键保障！', hint:'拖拽「🎯 校准工具」到传感器位置。静置后清零置零，测试拉绳！', tool:{emoji:'🎯',name:'校准工具'}, score:150 },
+  { id:7, title:'参数设置', desc:'采集频率5~30分钟1次，开启休眠模式，电池可用1~3年。设置阈值报警：位移超过设定值自动报警。', hint:'拖拽 ' +
+    '「📟 参数设置」到设备区域。5~30分钟采集，休眠省电！', tool:{emoji:'📟',name:'参数设置'}, score:110 },
+  { id:8, title:'防护措施', desc:'严禁拉绳打结、弯折、被异物卡住。避免雨水浸泡、泥沙磨损拉绳。检查拉线全程直线无弯折、无拖地、无遮挡。', hint:'拖拽「🛡️ 防护罩」覆盖传感器和拉线区域。拉绳防卡、防水、防磨损！', tool:{emoji:'🛡️',name:'防护罩'}, score:100 },
+  { id:9, title:'接线检查', desc:'检查所有接线牢固、无松动。PE管完整无破损。电池盖扣紧。无线模块信号正常。拉绳伸缩顺畅无卡顿。', hint:'拖拽 ' +
+    '「✅ 检查清单」到设备区域。逐项检查接线、拉绳、电池、信号！', tool:{emoji:'✅',name:'检查清单'}, score:100 },
+  { id:10, title:'连续观测验收', desc:'安装后连续观测24小时，数据稳定无漂移为合格。位移数据正常上传，报警阈值设置正确，设备运行正常。', hint:'拖拽📋 验收报告»到设备区域。24h无漂移即合格！', tool:{emoji:'📋',name:'验收报告'}, score:120 },
+];
+
+let gameState = { currentStep:0, score:0, totalAttempts:0, correctAttempts:0, startTime:null, timerInterval:null, elapsedSeconds:0, hintsUsed:0, completed:false, dropZoneRect:null };
+const startScreen=document.getElementById('startScreen'), gameScreen=document.getElementById('gameScreen'), endScreen=document.getElementById('endScreen');
+const canvas=document.getElementById('gameCanvas'), ctx=canvas.getContext('2d');
+const startDiagramCanvas=document.getElementById('startDiagramCanvas'), startCtx=startDiagramCanvas.getContext('2d');
+const toolbar=document.getElementById('toolbar'), stepList=document.getElementById('stepList');
+const canvasArea=document.getElementById('canvasArea'), hintPanel=document.getElementById('hintPanel');
+const hintText=document.getElementById('hintText'), feedbackOverlay=document.getElementById('feedbackOverlay');
+const scoreDisplay=document.getElementById('scoreDisplay'), timerDisplay=document.getElementById('timerDisplay');
+const progressBar=document.getElementById('progressBar'), progressText=document.getElementById('progressText');
+const stepInfoTitle=document.getElementById('stepInfoTitle'), stepInfoDesc=document.getElementById('stepInfoDesc');
+const hintBtn=document.getElementById('hintBtn');
+let groundDots=[], animFrame=null, dragData=null, touchDragStep=null, touchGhost=null;
+
+function rr(c,x,y,w,h,r){ r=Math.min(r,w/2,h/2); c.beginPath(); c.moveTo(x+r,y); c.lineTo(x+w-r,y); c.quadraticCurveTo(x+w,y,x+w,y+r); c.lineTo(x+w,y+h-r); c.quadraticCurveTo(x+w,y+h,x+w-r,y+h); c.lineTo(x+r,y+h); c.quadraticCurveTo(x,y+h,x,y+h-r); c.lineTo(x,y+r); c.quadraticCurveTo(x,y,x+r,y); c.closePath(); }
+
+// ============================
+// START DIAGRAM
+// ============================
+(function(){
+  const cw=680,ch=320,cx=cw/2,by=ch*0.72;
+  const g=startCtx.createLinearGradient(0,0,0,ch); g.addColorStop(0,'#0f1b3d'); g.addColorStop(0.5,'#1a1a2e'); g.addColorStop(1,'#16213e');
+  startCtx.fillStyle=g; startCtx.fillRect(0,0,cw,ch);
+  startCtx.strokeStyle='rgba(0,212,170,0.04)'; startCtx.lineWidth=1;
+  for(let x=0;x<cw;x+=40){startCtx.beginPath();startCtx.moveTo(x,0);startCtx.lineTo(x,ch);startCtx.stroke();}
+  for(let y=0;y<ch;y+=40){startCtx.beginPath();startCtx.moveTo(0,y);startCtx.lineTo(cw,y);startCtx.stroke();}
+
+  // ground - left side stable, right side with crack
+  const gg=startCtx.createLinearGradient(0,by,0,ch); gg.addColorStop(0,'#2d3a2e'); gg.addColorStop(1,'#1a261a');
+  startCtx.fillStyle=gg; startCtx.fillRect(0,by,cw,ch-by);
+  startCtx.strokeStyle='#4a7c4a'; startCtx.lineWidth=2; startCtx.beginPath(); startCtx.moveTo(0,by); startCtx.lineTo(cw,by); startCtx.stroke();
+
+  // crack on right side (deformation zone)
+  startCtx.strokeStyle='rgba(239,68,68,0.5)'; startCtx.lineWidth=2;
+  startCtx.beginPath(); startCtx.moveTo(cx+100,by); startCtx.quadraticCurveTo(cx+110,by+15,cx+105,by+30);
+  startCtx.quadraticCurveTo(cx+115,by+45,cx+108,by+55); startCtx.stroke();
+  startCtx.fillStyle='rgba(239,68,68,0.08)'; startCtx.fillRect(cx+95,by,30,ch-by);
+
+  // stable structure (left) - concrete wall
+  const wx=cx-200,ww=60,wh=80;
+  const wg=startCtx.createLinearGradient(wx-ww/2,by-wh,wx+ww/2,by);
+  wg.addColorStop(0,'#6b7280'); wg.addColorStop(1,'#4b5563');
+  startCtx.fillStyle=wg; rr(startCtx,wx-ww/2,by-wh,ww,wh,3); startCtx.fill();
+  startCtx.strokeStyle='#00d4aa'; startCtx.lineWidth=1.5; rr(startCtx,wx-ww/2,by-wh,ww,wh,3); startCtx.stroke();
+  // rebar lines
+  startCtx.strokeStyle='rgba(156,163,175,0.3)'; startCtx.lineWidth=1;
+  for(let i=0;i<4;i++){startCtx.beginPath();startCtx.moveTo(wx-ww/2+5,by-wh+10+i*18);startCtx.lineTo(wx+ww/2-5,by-wh+10+i*18);startCtx.stroke();}
+  startCtx.fillStyle='#00d4aa'; startCtx.font='bold 11px "Noto Sans SC"'; startCtx.textAlign='center';
+  startCtx.fillText('稳定结构',wx,by+16);
+  startCtx.fillStyle='rgba(0,212,170,0.5)'; startCtx.font='9px "Noto Sans SC"';
+  startCtx.fillText('（支护桩/冠梁）',wx,by+30);
+
+  // sensor body on left wall
+  const sx=wx+ww/2-5, sy=by-wh/2-10;
+  const sg=startCtx.createLinearGradient(sx,sy-20,sx+50,sy+20);
+  sg.addColorStop(0,'#374151'); sg.addColorStop(1,'#1f2937');
+  startCtx.fillStyle=sg; rr(startCtx,sx,sy-15,45,30,4); startCtx.fill();
+  startCtx.strokeStyle='#0ea5e9'; startCtx.lineWidth=1.5; rr(startCtx,sx,sy-15,45,30,4); startCtx.stroke();
+  startCtx.fillStyle='#0ea5e9'; startCtx.font='bold 8px "Noto Sans SC"';
+  startCtx.fillText('传感器',sx+22,sy+2);
+  // wire outlet
+  startCtx.fillStyle='#f59e0b'; startCtx.fillRect(sx+45,sy-3,8,6);
+  // LED
+  startCtx.fillStyle='#22c55e'; startCtx.beginPath(); startCtx.arc(sx+8,sy-8,3,0,Math.PI*2); startCtx.fill();
+
+  // deformation structure (right) - retaining wall
+  const dx=cx+180;
+  const dg2=startCtx.createLinearGradient(dx-40,by-60,dx+40,by);
+  dg2.addColorStop(0,'#7f1d1d'); dg2.addColorStop(1,'#5b2020');
+  startCtx.fillStyle=dg2; rr(startCtx,dx-40,by-60,80,60,3); startCtx.fill();
+  startCtx.strokeStyle='#ef4444'; startCtx.lineWidth=1.5; rr(startCtx,dx-40,by-60,80,60,3); startCtx.stroke();
+  // displacement arrow
+  startCtx.strokeStyle='rgba(239,68,68,0.6)'; startCtx.lineWidth=2;
+  startCtx.beginPath(); startCtx.moveTo(dx+40,by-30); startCtx.lineTo(dx+70,by-30); startCtx.stroke();
+  startCtx.fillStyle='#ef4444'; startCtx.beginPath(); startCtx.moveTo(dx+70,by-30); startCtx.lineTo(dx+62,by-35); startCtx.lineTo(dx+62,by-25); startCtx.closePath(); startCtx.fill();
+  startCtx.fillStyle='#ef4444'; startCtx.font='bold 11px "Noto Sans SC"'; startCtx.textAlign='center';
+  startCtx.fillText('变形结构',dx,by+16);
+  startCtx.fillStyle='rgba(239,68,68,0.5)'; startCtx.font='9px "Noto Sans SC"';
+  startCtx.fillText('（围护墙/坡面）',dx,by+30);
+
+  // anchor hook on right wall
+  startCtx.fillStyle='#9ca3af'; startCtx.beginPath(); startCtx.arc(dx-40,by-30,4,0,Math.PI*2); startCtx.fill();
+
+  // wire/cable between sensor and anchor
+  startCtx.strokeStyle='#f59e0b'; startCtx.lineWidth=3; startCtx.lineCap='round';
+  startCtx.beginPath(); startCtx.moveTo(sx+53,sy); startCtx.lineTo(dx-44,by-30); startCtx.stroke();
+  // wire highlight
+  startCtx.strokeStyle='rgba(250,204,21,0.3)'; startCtx.lineWidth=6;
+  startCtx.beginPath(); startCtx.moveTo(sx+53,sy); startCtx.lineTo(dx-44,by-30); startCtx.stroke();
+
+  // angle indicator
+  startCtx.strokeStyle='rgba(245,158,11,0.3)'; startCtx.lineWidth=1; startCtx.setLineDash([3,3]);
+  startCtx.beginPath(); startCtx.moveTo(sx+53,sy); startCtx.lineTo(sx+120,sy); startCtx.stroke();
+  startCtx.setLineDash([]);
+  startCtx.fillStyle='rgba(245,158,11,0.7)'; startCtx.font='9px sans-serif'; startCtx.textAlign='left';
+  startCtx.fillText('α≤10°',sx+75,sy-6);
+
+  // title bar
+  startCtx.fillStyle='rgba(0,212,170,0.1)'; rr(startCtx,cx-170,8,340,30,8); startCtx.fill();
+  startCtx.strokeStyle='rgba(0,212,170,0.3)'; startCtx.lineWidth=1; rr(startCtx,cx-170,8,340,30,8); startCtx.stroke();
+  startCtx.fillStyle='#00d4aa'; startCtx.font='bold 13px "Noto Sans SC"'; startCtx.textAlign='center';
+  startCtx.fillText('📏 系统布局：稳定端 + 变形端（水平安装）',cx,28);
+
+  // components label
+  startCtx.fillStyle='rgba(255,255,255,0.3)'; startCtx.font='9px "Noto Sans SC"';
+  startCtx.fillText('传感器本体 + 拉绳 + 锚固点 + 锂电池 + 防水密封',cx,ch-10);
+})();
+
+(function(){
+  const list=document.getElementById('startStepsList');
+  STEPS.forEach((s,i)=>{const d=document.createElement('div');d.className='start-step-item';d.innerHTML='<div class="start-step-num">'+(i+1)+'</div><br>'+s.title;list.appendChild(d);});
+})();
+
+function showScreen(s){[startScreen,gameScreen].forEach(function(el){el.classList.remove('active');});s.classList.add('active');}
+
+function startGame(){
+  gameState={currentStep:0,score:0,totalAttempts:0,correctAttempts:0,startTime:Date.now(),timerInterval:null,elapsedSeconds:0,hintsUsed:0,completed:false,dropZoneRect:null};
+  groundDots=[]; showScreen(gameScreen); resizeCanvas(); buildToolbar(); buildStepList(); updateUI(); startTimer(); startAnimation();
+}
+function restartGame(){stopTimer();if(animFrame){cancelAnimationFrame(animFrame);animFrame=null;}touchDragStep=null;dragData=null;hintPanel.classList.remove('show');document.getElementById('endScreen').classList.remove('show');document.getElementById('endScreenMinimized').style.display='none';document.getElementById('gameScreen').classList.remove('behind-popup');showScreen(startScreen);}
+
+function startTimer(){clearInterval(gameState.timerInterval);gameState.startTime=Date.now();gameState.timerInterval=setInterval(function(){gameState.elapsedSeconds=Math.floor((Date.now()-gameState.startTime)/1000);var m=String(Math.floor(gameState.elapsedSeconds/60)).padStart(2,'0');var s=String(gameState.elapsedSeconds%60).padStart(2,'0');timerDisplay.textContent=m+':'+s;},500);}
+function stopTimer(){clearInterval(gameState.timerInterval);}
+
+function resizeCanvas(){var a=canvasArea;canvas.width=Math.max(680,a.clientWidth-40);canvas.height=Math.max(480,a.clientHeight-120);canvas.style.width=canvas.width+'px';canvas.style.height=canvas.height+'px';groundDots=[];}
+window.addEventListener('resize',function(){if(gameScreen.classList.contains('active')&&!gameState.completed){resizeCanvas();drawScene();}});
+
+function buildToolbar(){toolbar.querySelectorAll('.tool-item').forEach(function(i){i.remove();});STEPS.forEach(function(step,idx){var d=document.createElement('div');d.className='tool-item';d.dataset.stepIndex=idx;if(idx<gameState.currentStep)d.classList.add('used');d.innerHTML='<span class="tool-emoji">'+step.tool.emoji+'</span><span class="tool-name">'+step.tool.name+'</span>';d.setAttribute('draggable',idx===gameState.currentStep?'true':'false');if(idx!==gameState.currentStep)d.style.opacity=idx<gameState.currentStep?'0.3':'0.5';d.addEventListener('dragstart',onDragStart);d.addEventListener('dragend',onDragEnd);toolbar.appendChild(d);});}
+function buildStepList(){stepList.innerHTML='';STEPS.forEach(function(step,idx){var d=document.createElement('div');d.className='step-list-item';if(idx<gameState.currentStep)d.classList.add('completed');if(idx===gameState.currentStep)d.classList.add('active');d.innerHTML='<span class="step-list-num">'+(idx+1)+'</span><span>'+step.title+'</span>';stepList.appendChild(d);});}
+function updateUI(){var step=STEPS[gameState.currentStep];scoreDisplay.textContent=gameState.score;var c=gameState.currentStep,t=STEPS.length;progressBar.style.width=(c/t*100)+'%';progressText.textContent=c+'/'+t;if(step){stepInfoTitle.textContent='\u6b65\u9aa4 '+step.id+'\uff1a'+step.title;stepInfoDesc.textContent=step.desc;}else if(gameState.completed){stepInfoTitle.textContent='\u5b89\u88c5\u5b8c\u6210\uff01';stepInfoDesc.textContent='\u62c9\u7ebf\u4f4d\u79fb\u8ba1\u5df2\u6210\u529f\u5b89\u88c5\u5e76\u6821\u51c6\uff0c\u67e5\u770b\u8bc4\u5206\u7ed3\u679c\u3002';}hintBtn.disabled=gameState.completed;hintPanel.classList.remove('show');}
+function showHint(){if(gameState.completed)return;var s=STEPS[gameState.currentStep];if(!s)return;gameState.hintsUsed++;hintText.textContent=s.hint;hintPanel.classList.add('show');setTimeout(function(){hintPanel.classList.remove('show');},6000);}
+function showFeedback(ok){feedbackOverlay.className='feedback-overlay '+(ok?'correct':'wrong');feedbackOverlay.textContent=ok?'\u2713 \u64cd\u4f5c\u6b63\u786e\uff01':'\u2717 \u64cd\u4f5c\u9519\u8bef\uff0c\u8bf7\u91cd\u8bd5';feedbackOverlay.classList.add('show');setTimeout(function(){feedbackOverlay.classList.remove('show');},1200);}
+
+function handleDrop(x,y){
+  var idx=gameState.currentStep;
+  var zone=getDropZone();
+  if(!zone)return;
+  var inZone=x>=zone.x&&x<=zone.x+zone.w&&y>=zone.y&&y<=zone.y+zone.h;
+  gameState.totalAttempts++;
+  if(inZone){
+    gameState.correctAttempts++;
+    var step=STEPS[gameState.currentStep];
+    var penalty=Math.min(gameState.hintsUsed*10,30);
+    gameState.score+=Math.max(step.score-penalty,50);
+    gameState.hintsUsed=0;
+    showFeedback(true);
+    flashTool(gameState.currentStep,'correct-flash');
+    gameState.currentStep++;
+    if(gameState.currentStep>=STEPS.length){
+      gameState.completed=true; stopTimer(); buildToolbar(); buildStepList(); updateUI(); drawScene();
+      setTimeout(showEndScreen,1500);
+    } else {
+      buildToolbar(); buildStepList(); updateUI(); drawScene();
+    }
+  } else {
+    showFeedback(false);
+    flashTool(gameState.currentStep,'wrong-flash');
+    gameState.score=Math.max(0,gameState.score-20);
+    updateUI();
+  }
+}
+
+// DRAG & DROP
+function onDragStart(e){var idx=parseInt(e.currentTarget.dataset.stepIndex);if(idx!==gameState.currentStep){e.preventDefault();return;}dragData={stepIndex:idx};e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',idx.toString());var step=STEPS[idx];var ghost=document.createElement('div');ghost.className='drag-ghost';ghost.textContent=step.tool.emoji+' '+step.tool.name;ghost.style.top='-9999px';ghost.style.left='-9999px';document.body.appendChild(ghost);requestAnimationFrame(function(){requestAnimationFrame(function(){ghost.remove();});});e.dataTransfer.setDragImage(ghost,ghost.offsetWidth/2,ghost.offsetHeight/2);}
+function onDragEnd(e){dragData=null;}
+canvas.addEventListener('dragover',function(e){e.preventDefault();e.dataTransfer.dropEffect='move';});
+canvas.addEventListener('dragleave',function(){canvas.style.cursor='default';});
+canvas.addEventListener('drop',function(e){e.preventDefault();canvas.style.cursor='default';if(!dragData&&dragData!==0)return;var idx=dragData.stepIndex;if(idx!==gameState.currentStep)return;var rect=canvas.getBoundingClientRect();var sx=canvas.width/rect.width,sy=canvas.height/rect.height;var x=(e.clientX-rect.left)*sx,y=(e.clientY-rect.top)*sy;handleDrop(x,y);dragData=null;});
+function flashTool(si,cls){toolbar.querySelectorAll('.tool-item').forEach(function(item){if(parseInt(item.dataset.stepIndex)===si){item.classList.add(cls);setTimeout(function(){item.classList.remove(cls);},600);}});}
+
+// TOUCH
+toolbar.addEventListener('touchstart',function(e){var ti=e.target.closest('.tool-item');if(!ti)return;var idx=parseInt(ti.dataset.stepIndex);if(idx!==gameState.currentStep)return;touchDragStep=idx;e.preventDefault();var step=STEPS[idx];touchGhost=document.createElement('div');touchGhost.className='drag-ghost';touchGhost.textContent=step.tool.emoji+' '+step.tool.name;document.body.appendChild(touchGhost);var t=e.touches[0];touchGhost.style.left=t.clientX+'px';touchGhost.style.top=t.clientY+'px';},{passive:false});
+toolbar.addEventListener('touchmove',function(e){if(touchDragStep===null)return;e.preventDefault();if(touchGhost){var t=e.touches[0];touchGhost.style.left=t.clientX+'px';touchGhost.style.top=t.clientY+'px';}},{passive:false});
+toolbar.addEventListener('touchend',function(e){if(touchDragStep===null)return;var t=e.changedTouches[0];var rect=canvas.getBoundingClientRect();var sx=canvas.width/rect.width,sy=canvas.height/rect.height;var x=(t.clientX-rect.left)*sx,y=(t.clientY-rect.top)*sy;handleDrop(x,y);touchDragStep=null;if(touchGhost){touchGhost.remove();touchGhost=null;}});
+toolbar.addEventListener('touchcancel',function(){touchDragStep=null;if(touchGhost){touchGhost.remove();touchGhost=null;}});
+
+// ============================
+// DROP ZONES
+// ============================
+function getDropZone(){var cw=canvas.width,ch=canvas.height,s=gameState.currentStep;if(s>=STEPS.length)return null;var cx=cw/2,by=ch*0.7;switch(s){
+  case 0: return{x:cx-300,y:by-80,w:600,h:100};   // markers
+  case 1: return{x:cx-300,y:by-160,w:200,h:120};   // sensor body (left)
+  case 2: return{x:cx+100,y:by-80,w:200,h:100};    // wire end (right)
+  case 3: return{x:cx-280,y:by-140,w:160,h:120};   // battery + PE tube
+  case 4: return{x:cx-300,y:by-160,w:220,h:140};   // waterproof seal
+  case 5: return{x:cx-300,y:by-160,w:200,h:120};   // calibration
+  case 6: return{x:cx-180,y:by-260,w:360,h:180};   // parameter setup
+  case 7: return{x:cx-300,y:by-180,w:600,h:180};   // protection cover
+  case 8: return{x:cx-300,y:by-260,w:600,h:280};   // inspection checklist
+  case 9: return{x:cx-300,y:by-260,w:600,h:280};   // acceptance
+  default: return null;
+}}
+
+// ============================
+// COORDINATE SYSTEM
+// ============================
+// Wall left (stable): cx-200, wall right (deform): cx+180
+// Ground line: by = ch*0.7
+// Sensor mount: left wall right face, at by - wallH/2
+
+// ============================
+// DRAWING
+// ============================
+function drawScene(){var cw=canvas.width,ch=canvas.height;ctx.clearRect(0,0,cw,ch);var cx=cw/2,by=ch*0.7,c=gameState.currentStep;
+  drawBG(cw,ch);
+  drawGround(cw,ch,by);
+  drawStructures(cx,by);
+  if(c>0) drawMarkers(cx,by);
+  if(c>1) drawSensorBody(cx,by);
+  if(c>2) drawWireAndAnchor(cx,by);
+  if(c>3) drawBatteryModule(cx,by);
+  if(c>4) drawSeal(cx,by);
+  if(c>5) drawCalibration(cx,by);
+  if(c>6) drawParamDisplay(cx,by);
+  if(c>7) drawProtection(cx,by);
+  if(c>8) drawInspection(cx,by);
+  if(c>9) drawAcceptance(cx,by);
+  if(!gameState.completed) drawDropZone();
+  if(!gameState.completed) drawStepInd(cw,ch);
+}
+
+function drawBG(cw,ch){var g=ctx.createLinearGradient(0,0,0,ch);g.addColorStop(0,'#0a0f2e');g.addColorStop(0.4,'#0f1b3d');g.addColorStop(1,'#16213e');ctx.fillStyle=g;ctx.fillRect(0,0,cw,ch);ctx.strokeStyle='rgba(0,212,170,0.03)';ctx.lineWidth=1;for(var x=0;x<cw;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,ch);ctx.stroke();}for(var y=0;y<ch;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(cw,y);ctx.stroke();}}
+
+function drawGround(cw,ch,by){
+  // soil/earth gradient
+  var g=ctx.createLinearGradient(0,by,0,ch);g.addColorStop(0,'#3d3226');g.addColorStop(0.3,'#2d2518');g.addColorStop(1,'#1a1810');
+  ctx.fillStyle=g; ctx.fillRect(0,by,cw,ch-by);
+  // grass/ground line
+  ctx.strokeStyle='#5a7a4a'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(0,by); ctx.lineTo(cw,by); ctx.stroke();
+  // grass tufts
+  ctx.strokeStyle='rgba(90,122,74,0.5)'; ctx.lineWidth=1;
+  for(var x=10;x<cw;x+=25){
+    var h=4+Math.sin(x*0.3)*3;
+    ctx.beginPath();ctx.moveTo(x,by);ctx.lineTo(x-2,by-h);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x,by);ctx.lineTo(x+3,by-h+1);ctx.stroke();
+  }
+  // ground dots
+  if(groundDots.length===0){for(var i=0;i<25;i++)groundDots.push({x:Math.random()*cw,y:by+10+Math.random()*(ch-by-20),r:1+Math.random()*1.5});}
+  ctx.fillStyle='rgba(120,100,70,0.2)';groundDots.forEach(function(d){ctx.beginPath();ctx.arc(d.x,d.y,d.r,0,Math.PI*2);ctx.fill();});
+}
+
+// Base structures (always visible) - left stable wall, right deformation wall
+function drawStructures(cx,by){
+  // LEFT: Stable concrete wall (支护桩/冠梁)
+  var lw=60,lh=90,lx=cx-200-lw/2,ly=by-lh;
+  ctx.save();
+  var lg=ctx.createLinearGradient(lx,ly,lx+lw,ly+lh);lg.addColorStop(0,'#6b7280');lg.addColorStop(0.5,'#4b5563');lg.addColorStop(1,'#374151');
+  ctx.fillStyle=lg; rr(ctx,lx,ly,lw,lh,4); ctx.fill();
+  // rebar pattern
+  ctx.strokeStyle='rgba(156,163,175,0.25)'; ctx.lineWidth=1;
+  for(var i=0;i<5;i++){ctx.beginPath();ctx.moveTo(lx+5,ly+8+i*16);ctx.lineTo(lx+lw-5,ly+8+i*16);ctx.stroke();}
+  for(var j=0;j<2;j++){ctx.beginPath();ctx.moveTo(lx+20+j*20,ly+5);ctx.lineTo(lx+20+j*20,ly+lh-5);ctx.stroke();}
+  ctx.strokeStyle='#00d4aa'; ctx.lineWidth=1.5; rr(ctx,lx,ly,lw,lh,4); ctx.stroke();
+  // label
+  ctx.fillStyle='#00d4aa'; ctx.font='bold 11px "Noto Sans SC"'; ctx.textAlign='center';
+  ctx.fillText('稳定结构',cx-200,by+16);
+  ctx.fillStyle='rgba(0,212,170,0.4)'; ctx.font='8px "Noto Sans SC"';
+  ctx.fillText('支护桩 / 冠梁',cx-200,by+28);
+  ctx.restore();
+
+  // RIGHT: Deformation wall (围护墙/坡面)
+  var rw=70,rh=80,rx=cx+180-rw/2,ry=by-rh;
+  ctx.save();
+  var rg=ctx.createLinearGradient(rx,ry,rx+rw,ry+rh);rg.addColorStop(0,'#7f1d1d');rg.addColorStop(0.5,'#5b2020');rg.addColorStop(1,'#3f1515');
+  ctx.fillStyle=rg; rr(ctx,rx,ry,rw,rh,4); ctx.fill();
+  // cracks on deformation wall
+  ctx.strokeStyle='rgba(239,68,68,0.4)'; ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(rx+20,ry+10);ctx.quadraticCurveTo(rx+25,ry+30,rx+18,ry+50);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(rx+50,ry+5);ctx.quadraticCurveTo(rx+55,ry+25,rx+48,ry+45);ctx.stroke();
+  // displacement arrow
+  ctx.strokeStyle='rgba(239,68,68,0.6)'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(rx+rw+5,ry+rh/2); ctx.lineTo(rx+rw+35,ry+rh/2); ctx.stroke();
+  ctx.fillStyle='#ef4444'; ctx.beginPath();
+  ctx.moveTo(rx+rw+35,ry+rh/2); ctx.lineTo(rx+rw+28,ry+rh/2-5); ctx.lineTo(rx+rw+28,ry+rh/2+5); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='rgba(239,68,68,0.6)'; ctx.font='9px "Noto Sans SC"'; ctx.textAlign='left';
+  ctx.fillText('位移方向',rx+rw+8,ry+rh/2-8);
+  ctx.strokeStyle='#ef4444'; ctx.lineWidth=1.5; rr(ctx,rx,ry,rw,rh,4); ctx.stroke();
+  // label
+  ctx.fillStyle='#ef4444'; ctx.font='bold 11px "Noto Sans SC"'; ctx.textAlign='center';
+  ctx.fillText('变形结构',cx+180,by+16);
+  ctx.fillStyle='rgba(239,68,68,0.4)'; ctx.font='8px "Noto Sans SC"';
+  ctx.fillText('围护墙 / 坡面',cx+180,by+28);
+  ctx.restore();
+
+  // Distance label between structures
+  ctx.save();
+  ctx.strokeStyle='rgba(255,255,255,0.15)'; ctx.lineWidth=1; ctx.setLineDash([4,4]);
+  ctx.beginPath();ctx.moveTo(cx-200,by+35);ctx.lineTo(cx+180,by+35);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='rgba(255,255,255,0.3)'; ctx.font='9px "Noto Sans SC"'; ctx.textAlign='center';
+  ctx.fillText('水平距离',cx-10,by+48);
+  ctx.restore();
+}
+
+// Step 1: Location markers
+function drawMarkers(cx,by){
+  ctx.save();
+  // Left marker (基准端)
+  ctx.fillStyle='#00d4aa'; ctx.shadowColor='#00d4aa'; ctx.shadowBlur=10;
+  ctx.beginPath(); ctx.arc(cx-200,by-100,7,0,Math.PI*2); ctx.fill();
+  ctx.shadowBlur=0;
+  ctx.fillRect(cx-200-1.5,by-100,3,12);
+  // pulse ring
+  var t=Date.now()/1000;
+  ctx.strokeStyle='rgba(0,212,170,0.2)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.arc(cx-200,by-100,12+Math.sin(t*2)*3,0,Math.PI*2); ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,0.8)'; ctx.font='bold 10px "Noto Sans SC"'; ctx.textAlign='center';
+  ctx.fillText('基准端',cx-200,by-116);
+
+  // Right marker (位移端)
+  ctx.fillStyle='#ef4444'; ctx.shadowColor='#ef4444'; ctx.shadowBlur=10;
+  ctx.beginPath(); ctx.arc(cx+180,by-90,7,0,Math.PI*2); ctx.fill();
+  ctx.shadowBlur=0;
+  ctx.fillRect(cx+180-1.5,by-90,3,12);
+  ctx.strokeStyle='rgba(239,68,68,0.2)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.arc(cx+180,by-90,12+Math.sin(t*2+1)*3,0,Math.PI*2); ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,0.8)'; ctx.font='bold 10px "Noto Sans SC"'; ctx.textAlign='center';
+  ctx.fillText('位移端',cx+180,by-106);
+  ctx.restore();
+}
+
+// Step 2: Sensor body installed on left wall
+function drawSensorBody(cx,by){
+  ctx.save();
+  var sx=cx-200+30+3, sy=by-55; // right face of left wall, middle height
+  var sw=50,sh=30;
+  // shadow
+  ctx.fillStyle='rgba(0,0,0,0.3)'; rr(ctx,sx+3,sy+3,sw,sh,5); ctx.fill();
+  // body
+  var sg=ctx.createLinearGradient(sx,sy,sx+sw,sy+sh);sg.addColorStop(0,'#374151');sg.addColorStop(1,'#1f2937');
+  ctx.fillStyle=sg; rr(ctx,sx,sy,sw,sh,5); ctx.fill();
+  ctx.strokeStyle='#0ea5e9'; ctx.lineWidth=1.5; rr(ctx,sx,sy,sw,sh,5); ctx.stroke();
+  // mounting bracket
+  ctx.fillStyle='#6b7280';
+  ctx.fillRect(sx-8,sy+sh/2-3,8,6);
+  // expansion bolts
+  ctx.fillStyle='#9ca3af';
+  ctx.beginPath();ctx.arc(sx-4,sy+sh/2-3,2.5,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(sx-4,sy+sh/2+3,2.5,0,Math.PI*2);ctx.fill();
+  // spool/drum (拉绳出口)
+  ctx.fillStyle='#d1d5db'; ctx.beginPath(); ctx.arc(sx+sw-8,sy+sh/2,6,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle='#6b7280'; ctx.lineWidth=1; ctx.stroke();
+  ctx.fillStyle='#9ca3af'; ctx.beginPath(); ctx.arc(sx+sw-8,sy+sh/2,3,0,Math.PI*2); ctx.fill();
+  // wire outlet (出线口)
+  ctx.fillStyle='#f59e0b'; ctx.fillRect(sx,sy-3,10,6);
+  ctx.fillStyle='rgba(245,158,11,0.5)'; ctx.font='7px sans-serif'; ctx.textAlign='left';
+  ctx.fillText('OUT',sx+1,sy-6);
+  // LED indicator
+  var t=Date.now()/1000;
+  ctx.fillStyle=Math.sin(t*2)>0?'#22c55e':'#1a4a2e';
+  ctx.shadowColor=Math.sin(t*2)>0?'#22c55e':'transparent';
+  ctx.shadowBlur=Math.sin(t*2)>0?5:0;
+  ctx.beginPath();ctx.arc(sx+12,sy+6,3,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+  // brand label
+  ctx.fillStyle='rgba(255,255,255,0.5)'; ctx.font='bold 7px sans-serif'; ctx.textAlign='center';
+  ctx.fillText('DISP',sx+sw/2,sy+sh-5);
+  // label
+  ctx.fillStyle='#0ea5e9'; ctx.font='bold 10px "Noto Sans SC"'; ctx.textAlign='center';
+  ctx.fillText('拉线位移计',sx+sw/2,sy-14);
+  ctx.restore();
+}
+
+// Step 3: Wire + anchor on right wall
+function drawWireAndAnchor(cx,by){
+  ctx.save();
+  var sx=cx-200+30+3+50-8, sy=by-55+15; // spool position
+  var ax=cx+180-35+4, ay=by-60+10; // anchor point on right wall
+
+  // PE tube (outer protection)
+  ctx.strokeStyle='rgba(156,163,175,0.25)'; ctx.lineWidth=8; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(ax,ay); ctx.stroke();
+
+  // Steel wire cable
+  ctx.strokeStyle='#f59e0b'; ctx.lineWidth=2.5; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(ax,ay); ctx.stroke();
+  // wire highlight
+  ctx.strokeStyle='rgba(250,204,21,0.2)'; ctx.lineWidth=5;
+  ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(ax,ay); ctx.stroke();
+
+  // Anchor hook on right wall
+  ctx.fillStyle='#9ca3af';
+  ctx.beginPath(); ctx.arc(ax,ay,5,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle='#6b7280'; ctx.lineWidth=1.5; ctx.stroke();
+  // hook shape
+  ctx.strokeStyle='#9ca3af'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(ax,ay+5); ctx.quadraticCurveTo(ax+8,ay+15,ax+3,ay+20); ctx.stroke();
+  // expansion bolt
+  ctx.fillStyle='#d97706'; ctx.beginPath(); ctx.arc(ax,ay,2.5,0,Math.PI*2); ctx.fill();
+
+  // Tautness indicator
+  var t=Date.now()/1000;
+  ctx.fillStyle='rgba(245,158,11,0.5)'; ctx.font='8px "Noto Sans SC"'; ctx.textAlign='center';
+  ctx.fillText('拉绳预紧',cx-10,(sy+ay)/2-10);
+  // angle indicator
+  ctx.strokeStyle='rgba(245,158,11,0.2)'; ctx.lineWidth=1; ctx.setLineDash([3,3]);
+  ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(sx+80,sy); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='rgba(245,158,11,0.6)'; ctx.font='8px sans-serif'; ctx.textAlign='left';
+  ctx.fillText('α≤10°',sx+30,sy-5);
+
+  // connector dots
+  ctx.fillStyle='#f59e0b'; ctx.beginPath(); ctx.arc(sx,sy,4,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#9ca3af'; ctx.beginPath(); ctx.arc(ax,ay,3,0,Math.PI*2); ctx.fill();
+  ctx.restore();
+}
+
+// Step 4: Battery + wireless module + PE tube
+function drawBatteryModule(cx,by){
+  ctx.save();
+  var sx=cx-200+30+3, sy=by-55;
+
+  // Battery pack (below sensor)
+  var bx=sx+5, bby=sy+35, bw=40, bh=22;
+  ctx.fillStyle='rgba(0,0,0,0.2)'; rr(ctx,bx+2,bby+2,bw,bh,3); ctx.fill();
+  var bg=ctx.createLinearGradient(bx,bby,bx+bw,bby+bh);bg.addColorStop(0,'#374151');bg.addColorStop(1,'#1f2937');
+  ctx.fillStyle=bg; rr(ctx,bx,bby,bw,bh,3); ctx.fill();
+  ctx.strokeStyle='#22c55e'; ctx.lineWidth=1; rr(ctx,bx,bby,bw,bh,3); ctx.stroke();
+  // battery icon
+  ctx.fillStyle='#22c55e'; ctx.font='bold 7px sans-serif'; ctx.textAlign='center';
+  ctx.fillText('🔋 Li-Ion',bx+bw/2,bby+14);
+  // charge indicator
+  var t=Date.now()/1000;
+  var chargeBars=4;
+  for(var i=0;i<chargeBars;i++){
+    var barH=3+i*1.5;
+    ctx.fillStyle=i<3?'#22c55e':'rgba(34,197,94,0.3)';
+    ctx.fillRect(bx+bw-12,bby+bh-5-barH-i*5,3,barH);
+  }
+  // label
+  ctx.fillStyle='rgba(34,197,94,0.7)'; ctx.font='8px "Noto Sans SC"'; ctx.textAlign='center';
+  ctx.fillText('锂电池（1~3年）',bx+bw/2,bby+bh+12);
+
+  // Wireless module (LoRa/4G) - above sensor
+  var mx=sx+15, my=sy-30, mw=30, mh=20;
+  ctx.fillStyle='rgba(0,0,0,0.2)'; rr(ctx,mx+2,my+2,mw,mh,3); ctx.fill();
+  ctx.fillStyle='#1e3a5f'; rr(ctx,mx,my,mw,mh,3); ctx.fill();
+  ctx.strokeStyle='#0ea5e9'; ctx.lineWidth=1; rr(ctx,mx,my,mw,mh,3); ctx.stroke();
+  // antenna on module
+  ctx.fillStyle='#e5e7eb'; ctx.fillRect(mx+mw/2-1,my-15,2,15);
+  ctx.fillStyle='#f9fafb'; ctx.beginPath(); ctx.moveTo(mx+mw/2,my-18); ctx.lineTo(mx+mw/2-4,my-12); ctx.lineTo(mx+mw/2+4,my-12); ctx.closePath(); ctx.fill();
+  // signal waves
+  ctx.strokeStyle='rgba(14,165,233,0.3)'; ctx.lineWidth=1;
+  for(var j=0;j<2;j++){
+    ctx.beginPath(); ctx.arc(mx+mw/2,my-15,6+j*5,Math.PI*1.2,Math.PI*1.8); ctx.stroke();
+  }
+  ctx.fillStyle='#0ea5e9'; ctx.font='bold 7px sans-serif'; ctx.textAlign='center';
+  ctx.fillText('4G/LoRa',mx+mw/2,my+13);
+
+  // PE tube label along the cable
+  ctx.fillStyle='rgba(156,163,175,0.4)'; ctx.font='8px "Noto Sans SC"'; ctx.textAlign='center';
+  ctx.fillText('PE穿线管保护',cx-10,by-30);
+  ctx.restore();
+}
+
+// Step 5: Waterproof seal
+function drawSeal(cx,by){
+  ctx.save();
+  var sx=cx-200+30+3, sy=by-55;
+  // Sealant on wire outlet
+  ctx.fillStyle='rgba(59,130,246,0.4)';
+  ctx.beginPath(); ctx.arc(sx+5,sy-3,6,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='rgba(59,130,246,0.7)'; ctx.font='7px sans-serif'; ctx.textAlign='left';
+  ctx.fillText('密封胶',sx+12,sy-1);
+
+  // Waterproof tape marks along cable
+  ctx.strokeStyle='rgba(59,130,246,0.5)'; ctx.lineWidth=6;
+  var mid_x=cx-10,mid_y=(by-40+by-50)/2;
+  ctx.beginPath();ctx.moveTo(mid_x-5,mid_y-3);ctx.lineTo(mid_x+5,mid_y+3);ctx.stroke();
+  ctx.fillStyle='rgba(59,130,246,0.5)'; ctx.font='7px "Noto Sans SC"'; ctx.textAlign='center';
+  ctx.fillText('防水胶带',mid_x,mid_y-8);
+
+  // Rain cover (dome shape above sensor)
+  var rcx=sx+25, rcy=sy-45;
+  ctx.fillStyle='rgba(148,163,184,0.15)';
+  ctx.beginPath(); ctx.arc(rcx,rcy,25,Math.PI,0); ctx.fill();
+  ctx.strokeStyle='rgba(148,163,184,0.4)'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.arc(rcx,rcy,25,Math.PI,0); ctx.stroke();
+  // support
+  ctx.fillStyle='#6b7280'; ctx.fillRect(rcx-2,rcy,4,10);
+  ctx.fillStyle='rgba(148,163,184,0.5)'; ctx.font='8px "Noto Sans SC"'; ctx.textAlign='center';
+  ctx.fillText('防雨罩',rcx,rcy-8);
+
+  // waterproof seal box around connectors
+  var sbx=sx-5, sby=sy+30, sbw=30, sbh=15;
+  ctx.fillStyle='rgba(59,130,246,0.1)'; rr(ctx,sbx,sby,sbw,sbh,2); ctx.fill();
+  ctx.strokeStyle='rgba(59,130,246,0.5)'; ctx.lineWidth=1; rr(ctx,sbx,sby,sbw,sbh,2); ctx.stroke();
+  ctx.fillStyle='rgba(59,130,246,0.6)'; ctx.font='6px "Noto Sans SC"'; ctx.textAlign='center';
+  ctx.fillText('防水盒',sbx+sbw/2,sby+10);
+
+  ctx.fillStyle='rgba(59,130,246,0.5)'; ctx.font='bold 9px "Noto Sans SC"'; ctx.textAlign='left';
+  ctx.fillText('✓ 防水密封完成',sx+50,sy-40);
+  ctx.restore();
+}
+
+// Step 6: Calibration (zero point)
+function drawCalibration(cx,by){
+  ctx.save();
+  var sx=cx-200+30+3+50, sy=by-55+15;
+  var t=Date.now()/1000;
+
+  // Calibration UI - floating panel near sensor
+  var px=sx-60, py=by-160, pw=130, ph=70;
+  ctx.fillStyle='rgba(0,0,0,0.5)'; rr(ctx,px+3,py+3,pw,ph,6); ctx.fill();
+  ctx.fillStyle='#0a0f1e'; rr(ctx,px,py,pw,ph,6); ctx.fill();
+  ctx.strokeStyle='#f59e0b'; ctx.lineWidth=1; rr(ctx,px,py,pw,ph,6); ctx.stroke();
+  // header
+  ctx.fillStyle='rgba(245,158,11,0.15)'; rr(ctx,px,py,pw,16,6); ctx.fill();
+  ctx.fillStyle='#f59e0b'; ctx.font='bold 8px "Noto Sans SC"'; ctx.textAlign='left';
+  ctx.fillText('零点校准',px+8,py+12);
+  // data
+  ctx.font='8px monospace'; ctx.textAlign='left';
+  ctx.fillStyle='#22c55e';
+  ctx.fillText('初始值: 0.000 mm',px+8,py+30);
+  ctx.fillText('状态: 静置中...',px+8,py+42);
+  if(Math.sin(t*1.5)>0){ctx.fillStyle='#22c55e';ctx.fillText('✓ 已置零',px+8,py+56);}else{ctx.fillStyle='#f59e0b';ctx.fillText('⏳ 校准中...',px+8,py+56);}
+  // progress bar
+  ctx.fillStyle='rgba(245,158,11,0.2)'; rr(ctx,px+8,py+60,pw-16,4,2); ctx.fill();
+  ctx.fillStyle='#f59e0b'; rr(ctx,px+8,py+60,Math.min((pw-16)*(0.5+Math.sin(t)*0.5),pw-16),4,2); ctx.fill();
+
+  // connection line
+  ctx.strokeStyle='rgba(245,158,11,0.3)'; ctx.lineWidth=1; ctx.setLineDash([3,3]);
+  ctx.beginPath(); ctx.moveTo(px+pw,py+ph/2); ctx.lineTo(sx,sy); ctx.stroke(); ctx.setLineDash([]);
+
+  // test pull indicator
+  ctx.fillStyle='rgba(245,158,11,0.6)'; ctx.font='8px "Noto Sans SC"'; ctx.textAlign='center';
+  ctx.fillText('测试拉绳 → 数据变化正常',cx-10,by-75);
+  ctx.restore();
+}
+
+// Step 7: Parameter settings display
+function drawParamDisplay(cx,by){
+  ctx.save();
+  var t=Date.now()/1000;
+  // Terminal screen
+  var tx=cx-90, ty=by-300, tw=180, th=110;
+  ctx.fillStyle='rgba(0,0,0,0.5)'; rr(ctx,tx+3,ty+3,tw,th,6); ctx.fill();
+  ctx.fillStyle='#0a0f1e'; rr(ctx,tx,ty,tw,th,6); ctx.fill();
+  ctx.strokeStyle='#0ea5e9'; ctx.lineWidth=1; rr(ctx,tx,ty,tw,th,6); ctx.stroke();
+  // header
+  ctx.fillStyle='rgba(14,165,233,0.15)'; rr(ctx,tx,ty,tw,16,6); ctx.fill();
+  ctx.fillStyle='#0ea5e9'; ctx.font='bold 8px monospace'; ctx.textAlign='left';
+  ctx.fillText('Displacement Monitor v1.0',tx+8,ty+12);
+  // params
+  var lines=[
+    {text:'采集频率: 10 min/次', color:'#00d4aa'},
+    {text:'休眠模式: 已开启', color:'#22c55e'},
+    {text:'电池预估: 2.5 年', color:'#f59e0b'},
+    {text:'报警阈值: 5.0 mm', color:'#ef4444'},
+    {text:'位移: '+((Math.sin(t*0.5)*0.3).toFixed(3))+' mm', color:'#00d4aa'},
+  ];
+  ctx.font='8px monospace'; ctx.textAlign='left';
+  lines.forEach(function(l,i){
+    ctx.fillStyle=l.color; ctx.fillText(l.text,tx+8,ty+28+i*14);
+  });
+  // blink cursor
+  if(Math.sin(t*3)>0){ctx.fillStyle='#00d4aa';ctx.fillRect(tx+tw-14,ty+th-10,6,8);}
+
+  // connection lines
+  ctx.strokeStyle='rgba(14,165,233,0.15)'; ctx.lineWidth=1; ctx.setLineDash([3,4]);
+  ctx.beginPath();ctx.moveTo(tx+tw/2,ty+th);ctx.lineTo(cx-200+30+25,by-85);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+}
+
+// Step 8: Protection cover
+function drawProtection(cx,by){
+  ctx.save();
+  // Protection around sensor area
+  var px=cx-200+25, py=by-170, pw=120, ph=140;
+  // dashed outline
+  ctx.fillStyle='rgba(0,212,170,0.03)'; ctx.strokeStyle='rgba(0,212,170,0.3)'; ctx.lineWidth=1.5; ctx.setLineDash([5,4]);
+  rr(ctx,px,py,pw,ph,8); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
+  // shield icon
+  ctx.fillStyle='rgba(0,212,170,0.15)'; ctx.beginPath(); ctx.arc(px+pw/2,py+15,12,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='rgba(0,212,170,0.7)'; ctx.font='12px sans-serif'; ctx.textAlign='center';
+  ctx.fillText('🛡️',px+pw/2,py+20);
+  // warnings
+  ctx.fillStyle='rgba(245,158,11,0.6)'; ctx.font='8px "Noto Sans SC"'; ctx.textAlign='center';
+  ctx.fillText('拉绳防打结·防弯折',px+pw/2,py+40);
+  ctx.fillText('防水·防泥沙磨损',px+pw/2,py+52);
+  ctx.fillText('防异物卡住',px+pw/2,py+64);
+
+  // Warning stripes on cable path
+  ctx.strokeStyle='rgba(245,158,11,0.25)'; ctx.lineWidth=1; ctx.setLineDash([3,4]);
+  ctx.beginPath();ctx.moveTo(cx-200+90,by-40);ctx.lineTo(cx+180-30,by-50);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='rgba(245,158,11,0.4)'; ctx.font='7px "Noto Sans SC"'; ctx.textAlign='center';
+  ctx.fillText('⚠ 拉线全程直线·无弯折·无拖地',cx-10,by-55);
+  ctx.restore();
+}
+
+// Step 9: Inspection checklist
+function drawInspection(cx,by){
+  ctx.save();
+  var t=Date.now()/1000;
+  // Checklist panel
+  var ix=cx-80, iy=by-290, iw=160, ih=85;
+  ctx.fillStyle='rgba(0,0,0,0.4)'; rr(ctx,ix+2,iy+2,iw,ih,6); ctx.fill();
+  ctx.fillStyle='rgba(22,33,62,0.95)'; rr(ctx,ix,iy,iw,ih,6); ctx.fill();
+  ctx.strokeStyle='#00d4aa'; ctx.lineWidth=1; rr(ctx,ix,iy,iw,ih,6); ctx.stroke();
+  // header
+  ctx.fillStyle='rgba(0,212,170,0.15)'; rr(ctx,ix,iy,iw,16,6); ctx.fill();
+  ctx.fillStyle='#00d4aa'; ctx.font='bold 9px "Noto Sans SC"'; ctx.textAlign='left';
+  ctx.fillText('📋 安装检查清单',ix+8,iy+12);
+  // check items
+  var checks=['接线牢固无松动','拉绳伸缩顺畅','电池盖扣紧','无线信号正常','PE管完整无破损'];
+  ctx.font='9px "Noto Sans SC"'; ctx.textAlign='left';
+  checks.forEach(function(ch,i){
+    ctx.fillStyle='#22c55e'; ctx.fillText('✓',ix+10,iy+28+i*12);
+    ctx.fillStyle='rgba(255,255,255,0.7)'; ctx.fillText(ch,ix+24,iy+28+i*12);
+  });
+  // connection line
+  ctx.strokeStyle='rgba(0,212,170,0.15)'; ctx.lineWidth=1; ctx.setLineDash([3,4]);
+  ctx.beginPath();ctx.moveTo(ix+iw/2,iy+ih);ctx.lineTo(cx-10,by-170);ctx.stroke();ctx.setLineDash([]);
+  ctx.restore();
+}
+
+// Step 10: Acceptance
+function drawAcceptance(cx,by){
+  ctx.save();
+  var t=Date.now()/1000;
+  // Green badge on sensor
+  ctx.fillStyle='rgba(34,197,94,0.15)'; ctx.beginPath(); ctx.arc(cx-170,by-130,18,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle='#22c55e'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(cx-170,by-130,18,0,Math.PI*2); ctx.stroke();
+  ctx.fillStyle='#22c55e'; ctx.font='bold 16px sans-serif'; ctx.textAlign='center';
+  ctx.fillText('✓',cx-170,by-125);
+  ctx.shadowColor='#22c55e'; ctx.shadowBlur=Math.sin(t*2)*5+5;
+  ctx.beginPath(); ctx.arc(cx-170,by-130,18,0,Math.PI*2); ctx.stroke(); ctx.shadowBlur=0;
+
+  // Acceptance banner
+  ctx.fillStyle='rgba(34,197,94,0.12)'; rr(ctx,cx-130,by-320,260,28,8); ctx.fill();
+  ctx.strokeStyle='rgba(34,197,94,0.4)'; ctx.lineWidth=1; rr(ctx,cx-130,by-320,260,28,8); ctx.stroke();
+  ctx.fillStyle='#22c55e'; ctx.font='bold 13px "Noto Sans SC"'; ctx.textAlign='center';
+  ctx.fillText('✅ 24h连续观测验收合格',cx,by-301);
+
+  // Stable data display
+  ctx.fillStyle='rgba(0,0,0,0.4)'; rr(ctx,cx-70,by-280,140,40,5); ctx.fill();
+  ctx.fillStyle='rgba(10,15,30,0.9)'; rr(ctx,cx-70,by-280,140,40,5); ctx.fill();
+  ctx.strokeStyle='rgba(34,197,94,0.4)'; ctx.lineWidth=1; rr(ctx,cx-70,by-280,140,40,5); ctx.stroke();
+  ctx.fillStyle='#22c55e'; ctx.font='8px monospace'; ctx.textAlign='center';
+  ctx.fillText('位移: '+(Math.sin(t*0.3)*0.02).toFixed(3)+' mm',cx,by-266);
+  ctx.fillStyle='rgba(34,197,94,0.6)'; ctx.fillText('数据稳定 · 无漂移',cx,by-254);
+  ctx.restore();
+}
+
+function drawDropZone(){var zone=getDropZone();if(!zone)return;ctx.save();var t=Date.now()/1000;ctx.strokeStyle='rgba(0,212,170,0.6)';ctx.lineWidth=2;ctx.setLineDash([8,4]);ctx.lineDashOffset=-t*30;rr(ctx,zone.x,zone.y,zone.w,zone.h,8);ctx.stroke();ctx.fillStyle='rgba(0,212,170,0.05)';rr(ctx,zone.x,zone.y,zone.w,zone.h,8);ctx.fill();ctx.setLineDash([]);ctx.fillStyle='rgba(0,212,170,0.7)';ctx.font='11px "Noto Sans SC"';ctx.textAlign='center';ctx.fillText('放置此处',zone.x+zone.w/2,zone.y+zone.h/2+4);ctx.restore();}
+
+function drawStepInd(cw,ch){var step=STEPS[gameState.currentStep];if(!step)return;ctx.save();ctx.fillStyle='rgba(0,212,170,0.1)';rr(ctx,14,14,210,38,8);ctx.fill();ctx.strokeStyle='rgba(0,212,170,0.3)';ctx.lineWidth=1;rr(ctx,14,14,210,38,8);ctx.stroke();ctx.fillStyle='#00d4aa';ctx.font='bold 12px "Noto Sans SC"';ctx.textAlign='left';ctx.fillText(step.tool.emoji+' '+step.title,26,39);ctx.restore();}
+
+// ANIMATION
+function animate(){if(gameScreen.classList.contains('active')&&!gameState.completed){drawScene();}animFrame=requestAnimationFrame(animate);}
+function startAnimation(){if(animFrame)cancelAnimationFrame(animFrame);animate();}
+function stopAnimation(){if(animFrame){cancelAnimationFrame(animFrame);animFrame=null;}}
+
+// END SCREEN
+function showEndScreen(){stopAnimation();var accuracy=gameState.totalAttempts>0?Math.round((gameState.correctAttempts/gameState.totalAttempts)*100):100;var stars=5;if(accuracy<90)stars=4;if(accuracy<75)stars=3;if(accuracy<60)stars=2;if(accuracy<40)stars=1;var grade='S',gradeColor='#fbbf24';if(accuracy<90||gameState.elapsedSeconds>300){grade='A';gradeColor='#00d4aa';}if(accuracy<75||gameState.elapsedSeconds>480){grade='B';gradeColor='#0ea5e9';}if(accuracy<60){grade='C';gradeColor='#f59e0b';}if(accuracy<40){grade='D';gradeColor='#ef4444';}document.getElementById('endScore').textContent=gameState.score;var m=String(Math.floor(gameState.elapsedSeconds/60)).padStart(2,'0');var s=String(gameState.elapsedSeconds%60).padStart(2,'0');document.getElementById('endTime').textContent=m+':'+s;document.getElementById('endAccuracy').textContent=accuracy+'%';document.getElementById('endStars').textContent='\u2b50'.repeat(stars)+'\u2606'.repeat(5-stars);var ge=document.getElementById('endGrade');ge.textContent=grade;ge.style.color=gradeColor;document.getElementById('endScreen').classList.add('show');document.getElementById('gameScreen').classList.add('behind-popup');document.getElementById('endScreenMinimized').style.display='none';}
+
+function minimizeEndScreen(){document.getElementById('endScreen').classList.remove('show');document.getElementById('endScreenMinimized').style.display='block';}
+function restoreEndScreen(){document.getElementById('endScreen').classList.add('show');document.getElementById('endScreenMinimized').style.display='none';}
+function closeEndScreen(){document.getElementById('endScreen').classList.remove('show');document.getElementById('endScreenMinimized').style.display='none';document.getElementById('gameScreen').classList.remove('behind-popup');restartGame();}
+</script>
+</body>
+</html>
