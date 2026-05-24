@@ -3,847 +3,2030 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>自动化低功耗拉线位移计安装实训 - 现场实操版</title>
+<title>固定式测斜仪安装步骤 - 深层水平位移监测教学系统</title>
 <style>
-  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap');
-  :root {
-    --bg-primary: #1a1a2e; --bg-secondary: #16213e; --bg-card: #1e2a45;
-    --bg-hover: #253355; --accent-cyan: #00d4aa; --accent-blue: #0ea5e9;
-    --accent-orange: #f59e0b; --accent-red: #ef4444; --accent-green: #22c55e;
-    --text-primary: #e8eaf0; --text-secondary: #94a3b8; --text-dim: #64748b;
-    --border: #2d3a56;
-  }
-  body { font-family: 'Noto Sans SC', -apple-system, sans-serif; background: var(--bg-primary); color: var(--text-primary); overflow: hidden; height: 100vh; width: 100vw; user-select: none; }
-  .screen { display: none; width: 100%; height: 100%; position: absolute; top: 0; left: 0; }
-  .screen.active { display: flex; }
-  #startScreen { flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 50%, #0f1b3d 100%); }
-  .start-bg-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(0,212,170,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0,212,170,0.03) 1px, transparent 1px); background-size: 40px 40px; animation: gridMove 20s linear infinite; }
-  @keyframes gridMove { 0%{transform:translate(0,0)} 100%{transform:translate(40px,40px)} }
-  .start-content { position: relative; z-index: 1; text-align: center; max-width: 900px; width: 95%; }
-  .start-icon { width: 120px; height: 120px; margin: 0 auto 20px; background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue)); border-radius: 30px; display: flex; align-items: center; justify-content: center; font-size: 56px; box-shadow: 0 10px 40px rgba(0,212,170,0.2); animation: float 3s ease-in-out infinite; }
-  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
-  .start-title { font-size: 34px; font-weight: 900; margin-bottom: 6px; background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-  .start-subtitle { font-size: 15px; color: var(--text-secondary); margin-bottom: 16px; font-weight: 300; }
-  #startDiagramCanvas { display: block; margin: 0 auto 16px; width: 100%; max-width: 680px; height: auto; border-radius: 12px; border: 1px solid var(--border); background: var(--bg-primary); }
-  .start-steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 6px; max-width: 900px; margin: 0 auto 20px; padding: 0 10px; }
-  .start-step-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 4px; font-size: 10px; color: var(--text-secondary); text-align: center; transition: all 0.3s; }
-  .start-step-item:hover { border-color: var(--accent-cyan); color: var(--accent-cyan); box-shadow: 0 0 20px rgba(0,212,170,0.3); }
-  .start-step-num { display: inline-block; width: 20px; height: 20px; line-height: 20px; background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue)); color: var(--bg-primary); border-radius: 50%; font-size: 10px; font-weight: 700; margin-bottom: 3px; }
-  .btn-start { padding: 14px 50px; font-size: 18px; font-weight: 700; background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue)); color: var(--bg-primary); border: none; border-radius: 14px; cursor: pointer; transition: all 0.3s; letter-spacing: 2px; }
-  .btn-start:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 8px 30px rgba(0,212,170,0.4); }
-  #gameScreen { flex-direction: column; background: var(--bg-primary); }
-  .top-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 20px; background: var(--bg-secondary); border-bottom: 1px solid var(--border); flex-shrink: 0; z-index: 10; }
-  .top-bar-left { display: flex; align-items: center; gap: 16px; }
-  .top-bar-title { font-size: 15px; font-weight: 700; color: var(--accent-cyan); white-space: nowrap; }
-  .top-bar-center { display: flex; align-items: center; gap: 18px; }
-  .stat-item { display: flex; align-items: center; gap: 5px; font-size: 13px; }
-  .stat-icon { font-size: 16px; }
-  .stat-value { font-weight: 700; color: var(--accent-cyan); }
-  .stat-label { color: var(--text-dim); font-size: 11px; }
-  .progress-bar-container { width: 220px; height: 7px; background: var(--bg-card); border-radius: 4px; overflow: hidden; }
-  .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent-cyan), var(--accent-blue)); border-radius: 4px; transition: width 0.5s ease; }
-  .progress-text { font-size: 11px; color: var(--text-dim); white-space: nowrap; }
-  .btn-hint { padding: 5px 12px; font-size: 11px; background: transparent; color: var(--accent-orange); border: 1px solid var(--accent-orange); border-radius: 6px; cursor: pointer; transition: all 0.3s; }
-  .btn-hint:hover { background: rgba(245,158,11,0.1); }
-  .btn-hint:disabled { opacity: 0.4; cursor: not-allowed; }
-  .game-body { display: flex; flex: 1; overflow: hidden; }
-  .toolbar { width: 150px; background: var(--bg-secondary); border-right: 1px solid var(--border); padding: 12px 10px; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; flex-shrink: 0; }
-  .toolbar-title { font-size: 11px; font-weight: 700; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; text-align: center; }
-  .tool-item { display: flex; align-items: center; gap: 6px; padding: 8px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; cursor: grab; transition: all 0.3s; font-size: 12px; }
-  .tool-item:hover { border-color: var(--accent-cyan); background: var(--bg-hover); box-shadow: 0 0 20px rgba(0,212,170,0.3); }
-  .tool-item:active { cursor: grabbing; }
-  .tool-item.used { opacity: 0.3; pointer-events: none; cursor: default; border-color: transparent; }
-  .tool-item.correct-flash { border-color: var(--accent-green); background: rgba(34,197,94,0.1); box-shadow: 0 0 15px rgba(34,197,94,0.3); }
-  .tool-item.wrong-flash { border-color: var(--accent-red); background: rgba(239,68,68,0.1); animation: shake 0.5s; }
-  .tool-emoji { font-size: 20px; flex-shrink: 0; }
-  .tool-name { font-size: 11px; color: var(--text-secondary); line-height: 1.3; }
-  .canvas-area { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; overflow: hidden; }
-  #gameCanvas { display: block; border-radius: 8px; }
-  .step-info { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); background: rgba(30,42,69,0.95); border: 1px solid var(--border); border-radius: 12px; padding: 10px 22px; text-align: center; max-width: 500px; width: 90%; backdrop-filter: blur(10px); }
-  .step-info-title { font-size: 14px; font-weight: 700; color: var(--accent-cyan); margin-bottom: 3px; }
-  .step-info-desc { font-size: 11px; color: var(--text-secondary); line-height: 1.5; }
-  .hint-panel { position: absolute; top: 14px; right: 14px; background: rgba(30,42,69,0.95); border: 1px solid var(--accent-orange); border-radius: 10px; padding: 12px 16px; max-width: 280px; font-size: 11px; color: var(--accent-orange); line-height: 1.5; display: none; backdrop-filter: blur(10px); box-shadow: 0 0 15px rgba(245,158,11,0.15); }
-  .hint-panel.show { display: block; animation: fadeIn 0.3s; }
-  .hint-panel-title { font-weight: 700; margin-bottom: 3px; font-size: 12px; }
-  .feedback-overlay { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); padding: 16px 32px; border-radius: 14px; font-size: 18px; font-weight: 700; pointer-events: none; opacity: 0; transition: opacity 0.3s; backdrop-filter: blur(10px); }
-  .feedback-overlay.correct { background: rgba(34,197,94,0.15); border: 2px solid var(--accent-green); color: var(--accent-green); box-shadow: 0 0 30px rgba(34,197,94,0.2); }
-  .feedback-overlay.wrong { background: rgba(239,68,68,0.15); border: 2px solid var(--accent-red); color: var(--accent-red); box-shadow: 0 0 30px rgba(239,68,68,0.2); }
-  .feedback-overlay.show { opacity: 1; }
-  .right-panel { width: 200px; background: var(--bg-secondary); border-left: 1px solid var(--border); padding: 14px; overflow-y: auto; flex-shrink: 0; }
-  .right-panel-title { font-size: 11px; font-weight: 700; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; text-align: center; }
-  .step-list-item { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; margin-bottom: 3px; font-size: 11px; color: var(--text-dim); transition: all 0.3s; }
-  .step-list-item.active { background: rgba(0,212,170,0.1); color: var(--accent-cyan); font-weight: 700; }
-  .step-list-item.completed { color: var(--accent-green); }
-  .step-list-item.completed .step-list-num { background: var(--accent-green); color: #fff; }
-  .step-list-num { width: 20px; height: 20px; line-height: 20px; text-align: center; background: var(--bg-card); border-radius: 50%; font-size: 9px; font-weight: 700; flex-shrink: 0; }
-  .step-list-item.active .step-list-num { background: var(--accent-cyan); color: var(--bg-primary); }
-  .end-icon { font-size: 72px; margin-bottom: 16px; animation: float 3s ease-in-out infinite; }
-  .end-title { font-size: 32px; font-weight: 900; margin-bottom: 6px; background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-  .end-subtitle { font-size: 14px; color: var(--text-secondary); margin-bottom: 28px; }
-  .end-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 32px; }
-  .end-stat-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 16px; text-align: center; }
-  .end-stat-value { font-size: 28px; font-weight: 900; background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-  .end-stat-label { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
-  .end-grade { font-size: 64px; font-weight: 900; margin-bottom: 6px; }
-  .end-grade-label { font-size: 13px; color: var(--text-secondary); margin-bottom: 24px; }
-  .end-stars { font-size: 32px; margin-bottom: 24px; letter-spacing: 6px; }
-  .btn-restart { padding: 12px 44px; font-size: 16px; font-weight: 700; background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue)); color: var(--bg-primary); border: none; border-radius: 12px; cursor: pointer; transition: all 0.3s; letter-spacing: 2px; }
-  .btn-restart:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 8px 30px rgba(0,212,170,0.4); }
-  @keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
-  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 50%{transform:translateX(5px)} 75%{transform:translateX(-5px)} }
-  .drag-ghost { position: fixed; pointer-events: none; z-index: 1000; padding: 6px 14px; background: rgba(30,42,69,0.95); border: 2px solid var(--accent-cyan); border-radius: 8px; font-size: 13px; color: var(--accent-cyan); font-weight: 700; box-shadow: 0 8px 30px rgba(0,0,0,0.4); backdrop-filter: blur(10px); transform: translate(-50%,-50%); }
-  .end-popup { position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 520px; max-width: 95vw; background: linear-gradient(135deg, rgba(26,26,46,0.97), rgba(22,33,62,0.97)); border: 1px solid var(--border); border-radius: 18px; box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 40px rgba(0,212,170,0.1); z-index: 1000; display: none; overflow: hidden; backdrop-filter: blur(16px); }
-  .end-popup.show { display: block; animation: popupIn .4s ease; }
-  @keyframes popupIn { from{opacity:0;transform:translate(-50%,-50%) scale(0.9)} to{opacity:1;transform:translate(-50%,-50%) scale(1)} }
-  .end-popup-titlebar { display: flex; align-items: center; justify-content: space-between; padding: 10px 18px; background: rgba(0,212,170,0.08); border-bottom: 1px solid var(--border); cursor: move; user-select: none; }
-  .end-popup-title { font-size: 14px; font-weight: 700; color: var(--accent-cyan); }
-  .end-popup-btns { display: flex; gap: 6px; }
-  .end-popup-btn { width: 28px; height: 28px; background: rgba(255,255,255,0.06); border: 1px solid var(--border); border-radius: 6px; color: var(--text-secondary); font-size: 14px; font-weight: 700; cursor: pointer; transition: all .2s; display: flex; align-items: center; justify-content: center; }
-  .end-popup-btn:hover { background: rgba(0,212,170,0.15); color: var(--accent-cyan); }
-  .end-popup-body { padding: 28px 24px 24px; text-align: center; }
-  .end-minimized-bar { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); padding: 10px 24px; background: linear-gradient(135deg, rgba(26,26,46,0.95), rgba(22,33,62,0.95)); border: 1px solid var(--accent-cyan); border-radius: 10px; color: var(--accent-cyan); font-size: 13px; font-weight: 600; cursor: pointer; z-index: 1000; box-shadow: 0 4px 20px rgba(0,0,0,0.4); animation: fadeIn .3s ease; }
-  .end-minimized-bar:hover { background: rgba(0,212,170,0.15); }
-  #gameScreen.behind-popup { display: flex !important; pointer-events: auto; }
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#f0f4f8;--panel:#ffffff;--border:#dce3ea;--accent:#2563eb;
+  --accent2:#059669;--warn:#d97706;--danger:#dc2626;
+  --text:#1e293b;--text2:#475569;--text3:#94a3b8;
+  --card:#f8fafc;--card2:#f1f5f9;
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.06);
+  --shadow-md:0 4px 6px rgba(0,0,0,.07),0 2px 4px rgba(0,0,0,.06);
+  --shadow-lg:0 10px 15px rgba(0,0,0,.1),0 4px 6px rgba(0,0,0,.05);
+}
+body{background:var(--bg);color:var(--text);font-family:'Microsoft YaHei','PingFang SC',sans-serif;overflow:hidden;height:100vh}
+#app{display:flex;flex-direction:column;height:100vh}
+
+/* ===== 顶栏 ===== */
+#header{
+  height:52px;background:linear-gradient(135deg,#1e40af,#2563eb,#3b82f6);
+  border-bottom:none;display:flex;align-items:center;
+  justify-content:space-between;padding:0 20px;z-index:100;flex-shrink:0;
+  box-shadow:0 2px 10px rgba(37,99,235,.3)
+}
+#header h1{font-size:16px;font-weight:600;color:#fff;letter-spacing:1px;text-shadow:0 1px 2px rgba(0,0,0,.2)}
+.badge{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);padding:3px 10px;border-radius:12px;font-size:11px;color:#fff;backdrop-filter:blur(4px)}
+
+/* ===== 主体 ===== */
+#workspace{flex:1;display:flex;overflow:hidden}
+
+/* ===== 左侧导航 ===== */
+#nav-panel{
+  width:280px;background:var(--panel);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;overflow-y:auto;flex-shrink:0;
+  box-shadow:var(--shadow)
+}
+.nav-header{padding:12px 16px;background:linear-gradient(135deg,#eff6ff,#dbeafe);border-bottom:1px solid var(--border);font-size:13px;font-weight:600;color:var(--accent);display:flex;align-items:center;gap:8px}
+.nav-section{padding:6px 0}
+.nav-section-title{padding:6px 16px;font-size:10px;color:var(--text3);font-weight:600;letter-spacing:1px;text-transform:uppercase}
+.nav-item{
+  display:flex;align-items:flex-start;gap:10px;padding:8px 16px;margin:2px 8px;
+  border-radius:8px;cursor:pointer;transition:all .25s;font-size:12px;color:var(--text2);
+  border:1px solid transparent;position:relative
+}
+.nav-item:hover{background:var(--card2);border-color:var(--border)}
+.nav-item.active{background:linear-gradient(135deg,#eff6ff,#dbeafe);border-color:var(--accent);color:var(--accent)}
+.nav-item .num{
+  min-width:24px;height:24px;border-radius:50%;border:1.5px solid var(--text3);
+  background:var(--card);display:flex;align-items:center;justify-content:center;
+  font-size:11px;color:var(--text3);font-weight:600;flex-shrink:0;transition:all .3s
+}
+.nav-item.active .num{background:var(--accent);border-color:var(--accent);color:#fff}
+.nav-item.done .num{background:var(--accent2);border-color:var(--accent2);color:#fff}
+.nav-item .label{line-height:1.5}
+.nav-item .sublabel{font-size:10px;color:var(--text3);margin-top:2px}
+
+/* ===== 3D视图区 ===== */
+#view-area{flex:1;position:relative;background:linear-gradient(180deg,#e0f2fe,#f0f9ff,#ecfdf5);overflow:hidden}
+#three-canvas{display:block;width:100%;height:100%}
+#view-label{
+  position:absolute;top:12px;left:16px;font-size:12px;color:var(--text);
+  background:rgba(255,255,255,.85);padding:6px 14px;border-radius:8px;
+  border:1px solid var(--border);pointer-events:none;z-index:50;
+  box-shadow:var(--shadow);backdrop-filter:blur(8px)
+}
+#view-hint{
+  position:absolute;bottom:16px;left:50%;transform:translateX(-50%);
+  font-size:11px;color:var(--text2);background:rgba(255,255,255,.8);
+  padding:5px 14px;border-radius:20px;pointer-events:none;z-index:50;
+  box-shadow:var(--shadow);backdrop-filter:blur(8px)
+}
+
+/* 播放动画按钮 */
+#play-btn{
+  position:absolute;top:12px;right:12px;z-index:60;
+  background:linear-gradient(135deg,#2563eb,#3b82f6);color:#fff;
+  border:none;padding:8px 18px;border-radius:8px;font-size:12px;
+  cursor:pointer;box-shadow:0 4px 12px rgba(37,99,235,.35);
+  transition:all .25s;display:flex;align-items:center;gap:6px;
+  font-weight:600
+}
+#play-btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(37,99,235,.4)}
+#play-btn:active{transform:scale(.97)}
+#play-btn.playing{background:linear-gradient(135deg,#dc2626,#ef4444)}
+
+/* ===== 右侧详情面板 ===== */
+#detail-panel{
+  width:360px;background:var(--panel);border-left:1px solid var(--border);
+  display:flex;flex-direction:column;overflow-y:auto;flex-shrink:0;
+  box-shadow:var(--shadow)
+}
+.detail-header{
+  padding:14px 18px;background:linear-gradient(135deg,#eff6ff,#f8fafc);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between
+}
+.detail-header h2{font-size:15px;font-weight:700;color:var(--text)}
+.detail-body{padding:16px 18px;flex:1}
+.detail-section{margin-bottom:20px}
+.detail-section h3{font-size:12px;font-weight:600;color:var(--accent);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.detail-section h3 .icon{font-size:14px}
+
+/* 零件清单卡片 */
+.parts-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.part-card{
+  background:var(--card);border:1px solid var(--border);border-radius:10px;
+  padding:10px;text-align:center;transition:all .25s;cursor:default;
+  box-shadow:var(--shadow)
+}
+.part-card:hover{border-color:var(--accent);background:#eff6ff;transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.part-card .icon{font-size:24px;margin-bottom:4px}
+.part-card .name{font-size:11px;color:var(--text);font-weight:500}
+.part-card .spec{font-size:9px;color:var(--text3);margin-top:2px}
+
+/* 原理说明 */
+.principle-box{
+  background:linear-gradient(135deg,#eff6ff,#f0f9ff);border:1px solid #bfdbfe;
+  border-radius:10px;padding:16px;margin-bottom:12px;position:relative;overflow:hidden;
+  box-shadow:var(--shadow)
+}
+.principle-box::before{
+  content:'';position:absolute;top:-20px;right:-20px;width:80px;height:80px;
+  background:radial-gradient(circle,rgba(37,99,235,.08),transparent);border-radius:50%
+}
+.principle-box .formula{
+  background:rgba(37,99,235,.06);border:1px solid #bfdbfe;
+  border-radius:6px;padding:8px 12px;font-family:'Courier New',monospace;
+  font-size:12px;color:var(--accent);margin-top:10px;text-align:center
+}
+
+/* 步骤详情 */
+.step-detail{display:none}
+.step-detail.active{display:block}
+.step-number{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:32px;height:32px;border-radius:50%;background:var(--accent);
+  color:#fff;font-size:15px;font-weight:700;margin-bottom:10px;
+  box-shadow:0 2px 8px rgba(37,99,235,.3)
+}
+.step-title{font-size:16px;font-weight:700;color:var(--text);margin-bottom:6px}
+.step-desc{font-size:12px;color:var(--text2);line-height:1.8;margin-bottom:14px}
+
+/* 子步骤 */
+.substep{
+  display:flex;gap:10px;padding:10px 12px;margin-bottom:8px;
+  background:var(--card);border-radius:8px;border:1px solid transparent;
+  border-left:3px solid var(--border);transition:all .25s;
+  box-shadow:var(--shadow)
+}
+.substep:hover{border-left-color:var(--accent);background:#eff6ff}
+.substep .ss-num{
+  min-width:22px;height:22px;border-radius:4px;background:#eff6ff;
+  display:flex;align-items:center;justify-content:center;font-size:10px;
+  color:var(--accent);font-weight:700;flex-shrink:0
+}
+.substep .ss-text{font-size:11px;color:var(--text2);line-height:1.7}
+.substep .ss-text strong{color:var(--accent);font-weight:600}
+.substep .ss-text .warn{color:var(--warn);font-weight:600}
+.substep .ss-text .danger{color:var(--danger);font-weight:600}
+
+/* 参数表格 */
+.param-table{width:100%;border-collapse:collapse;font-size:11px;margin-top:8px;border-radius:8px;overflow:hidden;box-shadow:var(--shadow)}
+.param-table th{
+  background:linear-gradient(135deg,#2563eb,#3b82f6);color:#fff;padding:8px 10px;
+  border:1px solid #2563eb;text-align:left;font-weight:600;font-size:10px;
+  text-transform:uppercase;letter-spacing:.5px
+}
+.param-table td{padding:7px 10px;border:1px solid var(--border);color:var(--text2);background:#fff}
+.param-table tr:hover td{background:#eff6ff}
+
+/* 禁忌卡片 */
+.warning-card{
+  background:linear-gradient(135deg,#fef2f2,#fff1f2);
+  border:1px solid #fecaca;border-radius:10px;padding:14px;margin-bottom:10px;
+  display:flex;gap:12px;align-items:flex-start;
+  box-shadow:var(--shadow)
+}
+.warning-card .w-icon{font-size:20px;flex-shrink:0}
+.warning-card .w-text{font-size:11px;color:#7f1d1d;line-height:1.7}
+.warning-card .w-text strong{color:#dc2626}
+
+/* 状态栏 */
+#statusbar{
+  height:28px;background:#fff;border-top:1px solid var(--border);
+  display:flex;align-items:center;padding:0 16px;gap:20px;
+  font-size:11px;color:var(--text3);flex-shrink:0
+}
+.status-dot{width:6px;height:6px;border-radius:50%;display:inline-block;margin-right:4px}
+.status-dot.ok{background:var(--accent2)}
+.status-dot.loading{background:var(--warn);animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* 动画 */
+@keyframes slideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+.step-detail.active{animation:slideIn .3s ease-out}
+
+/* 滚动条 */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--card)}
+::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:#94a3b8}
+
+/* 进度指示器 */
+.progress-bar{height:3px;background:#e2e8f0;position:relative;overflow:hidden;border-radius:2px;margin:8px 12px}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:2px;transition:width .5s ease}
+
+/* ===== 弹窗 ===== */
+.modal-overlay{
+  position:fixed;top:0;left:0;right:0;bottom:0;
+  background:rgba(15,23,42,.45);backdrop-filter:blur(4px);
+  z-index:1000;display:flex;align-items:center;justify-content:center;
+}
+.modal-box{
+  background:var(--panel);border-radius:16px;
+  box-shadow:0 25px 50px rgba(0,0,0,.2),0 0 0 1px rgba(0,0,0,.05);
+  width:620px;max-width:90vw;max-height:80vh;display:flex;flex-direction:column;
+  animation:modalIn .3s cubic-bezier(.16,1,.3,1);
+}
+@keyframes modalIn{
+  from{opacity:0;transform:translateY(20px) scale(.97)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+.modal-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:20px 24px 16px;border-bottom:1px solid var(--border);
+}
+.modal-header h3{
+  font-size:16px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:8px
+}
+.modal-header .icon{font-size:20px}
+.modal-btn-minimize,.modal-btn-close{
+  width:32px;height:32px;border:none;background:var(--card2);
+  border-radius:8px;cursor:pointer;font-size:16px;color:var(--text2);
+  display:flex;align-items:center;justify-content:center;transition:all .2s
+}
+.modal-btn-minimize:hover,.modal-btn-close:hover{background:#fee2e2;color:var(--danger)}
+.modal-body{
+  padding:16px 24px;overflow-y:auto;flex:1
+}
+.modal-body .param-table{width:100%;border-collapse:collapse;font-size:13px}
+.modal-body .param-table th{
+  background:var(--card2);padding:10px 12px;text-align:left;font-weight:600;
+  color:var(--text);border-bottom:2px solid var(--border);font-size:12px;white-space:nowrap
+}
+.modal-body .param-table td{
+  padding:9px 12px;border-bottom:1px solid var(--border);color:var(--text2);font-size:13px
+}
+.modal-body .param-table tr:hover td{background:var(--card)}
+.modal-body .warning-card{
+  display:flex;gap:12px;padding:14px;margin-bottom:10px;
+  background:#fef2f2;border-radius:10px;border:1px solid #fecaca
+}
+.modal-body .warning-card .w-icon{font-size:24px;flex-shrink:0}
+.modal-body .warning-card .w-text{font-size:13px;line-height:1.6;color:#7f1d1d}
+.modal-body .warning-card .w-text strong{color:#991b1b}
+.modal-footer{
+  padding:12px 24px 20px;border-top:1px solid var(--border);
+  display:flex;justify-content:flex-end;gap:10px
+}
+.modal-btn-primary{
+  padding:10px 28px;border:none;border-radius:10px;cursor:pointer;
+  background:linear-gradient(135deg,var(--accent),#3b82f6);color:#fff;
+  font-size:14px;font-weight:600;transition:all .2s;
+  box-shadow:0 2px 8px rgba(37,99,235,.3)
+}
+.modal-btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(37,99,235,.4)}
+.modal-btn-secondary{
+  padding:10px 28px;border:1px solid var(--border);border-radius:10px;cursor:pointer;
+  background:var(--panel);color:var(--text);font-size:14px;font-weight:500;transition:all .2s
+}
+.modal-btn-secondary:hover{background:var(--card2);border-color:#cbd5e1}
+.modal-minimized{
+  position:fixed;bottom:24px;right:24px;z-index:1001;
+  background:var(--panel);border-radius:12px;padding:12px 20px;
+  box-shadow:0 8px 24px rgba(0,0,0,.15),0 0 0 1px rgba(0,0,0,.05);
+  display:flex;align-items:center;gap:12px;cursor:pointer;
+  animation:modalIn .3s cubic-bezier(.16,1,.3,1);transition:box-shadow .2s
+}
+.modal-minimized:hover{box-shadow:0 12px 32px rgba(0,0,0,.2)}
+.modal-minimized-text{font-size:14px;font-weight:600;color:var(--accent)}
+.modal-minimized-close{
+  width:28px;height:28px;border:none;background:#fee2e2;
+  border-radius:6px;cursor:pointer;font-size:14px;color:var(--danger);
+  display:flex;align-items:center;justify-content:center
+}
+.modal-minimized-close:hover{background:#fca5a5}
 </style>
 </head>
 <body>
+<div id="app">
+  <div id="header">
+    <div style="display:flex;align-items:center;gap:10px">
+      <span style="font-size:20px">🔧</span>
+      <h1>固定式测斜仪安装步骤</h1>
+      <span style="font-size:11px;color:rgba(255,255,255,.8);margin-left:8px">深层水平位移自动化监测 · 教学系统</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <div class="badge">Three.js r168</div>
+      <div class="badge" id="webgl-badge">● 加载中</div>
+    </div>
+  </div>
 
-<div id="startScreen" class="screen active">
-  <div class="start-bg-grid"></div>
-  <div class="start-content">
-    <div class="start-icon">📏</div>
-    <div class="start-title">拉线位移计安装实训</div>
-    <div class="start-subtitle">低功耗拉绳式位移传感器 · 现场标准施工步骤</div>
-    <canvas id="startDiagramCanvas" width="680" height="320"></canvas>
-    <div class="start-steps" id="startStepsList"></div>
-    <button class="btn-start" onclick="startGame()">开 始 安 装</button>
+  <div id="workspace">
+    <!-- 左侧导航 -->
+    <div id="nav-panel">
+      <div class="nav-header">📋 安装流程导航</div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+      <div class="nav-section">
+        <div class="nav-section-title">概览</div>
+        <div class="nav-item active" onclick="goTo('overview')" data-id="overview">
+          <div class="num">i</div>
+          <div class="label">配件清单与原理<br><span class="sublabel">测斜管、传感器、采集模块</span></div>
+        </div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-title">安装步骤</div>
+        <div class="nav-item" onclick="goTo('step1a')" data-id="step1a">
+          <div class="num">1</div>
+          <div class="label">钻孔成孔<br><span class="sublabel">定位 → 钻机就位 → 旋转下钻 → 提钻</span></div>
+        </div>
+        <div class="nav-item" onclick="goTo('step1b')" data-id="step1b">
+          <div class="num">2</div>
+          <div class="label">预埋测斜管<br><span class="sublabel">下管 → 接头密封 → 回填砂 → 管口保护</span></div>
+        </div>
+        <div class="nav-item" onclick="goTo('step2')" data-id="step2">
+          <div class="num">3</div>
+          <div class="label">下放测斜传感器<br><span class="sublabel">固定探头 → 对准方向 → 分层安装</span></div>
+        </div>
+        <div class="nav-item" onclick="goTo('step3')" data-id="step3">
+          <div class="num">4</div>
+          <div class="label">线缆布设与采集供电<br><span class="sublabel">线缆引出 → 采集箱 → 供电传输</span></div>
+        </div>
+        <div class="nav-item" onclick="goTo('step4')" data-id="step4">
+          <div class="num">5</div>
+          <div class="label">零点校准<br><span class="sublabel">静置24h → 清零 → 验证</span></div>
+        </div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-title">设置与注意事项</div>
+        <div class="nav-item" onclick="goTo('params')" data-id="params">
+          <div class="num">⚙</div>
+          <div class="label">参数设置<br><span class="sublabel">采集频率、休眠、阈值报警</span></div>
+        </div>
+        <div class="nav-item" onclick="goTo('warnings')" data-id="warnings">
+          <div class="num">⚠</div>
+          <div class="label">安装禁忌与注意事项<br><span class="sublabel">关键提醒与常见错误</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3D视图 -->
+    <div id="view-area">
+      <canvas id="three-canvas"></canvas>
+      <div id="view-label">基坑剖面示意图 — 可拖拽旋转</div>
+      <div id="view-hint">🖱 左键旋转 · 滚轮缩放 · 右键平移</div>
+      <button id="play-btn" onclick="window.toggleAnimation && window.toggleAnimation()">
+        <span id="play-icon">▶</span> <span id="play-text">播放动画</span>
+      </button>
+    </div>
+
+    <!-- 右侧详情 -->
+    <div id="detail-panel">
+      <div class="detail-header">
+        <h2 id="detail-title">配件清单与原理</h2>
+        <span style="font-size:11px;color:var(--text3)" id="detail-step-indicator">概览</span>
+      </div>
+      <div class="detail-body" id="detail-body">
+
+        <!-- ====== 概览页 ====== -->
+        <div class="step-detail active" id="detail-overview">
+          <div class="detail-section">
+            <h3><span class="icon">📦</span> 配件清单</h3>
+            <div class="parts-grid">
+              <div class="part-card"><div class="icon">🔲</div><div class="name">测斜管</div><div class="spec">PVC/ABS</div></div>
+              <div class="part-card"><div class="icon">📡</div><div class="name">测斜探头</div><div class="spec">固定式/串式</div></div>
+              <div class="part-card"><div class="icon">💻</div><div class="name">采集模块</div><div class="spec">低功耗</div></div>
+              <div class="part-card"><div class="icon">🔌</div><div class="name">线缆</div><div class="spec">防水信号缆</div></div>
+              <div class="part-card"><div class="icon">🧴</div><div class="name">密封胶</div><div class="spec">防水密封</div></div>
+              <div class="part-card"><div class="icon">⬜</div><div class="name">回填砂</div><div class="spec">中粗砂</div></div>
+              <div class="part-card"><div class="icon">🔒</div><div class="name">防水接头</div><div class="spec">IP67</div></div>
+              <div class="part-card"><div class="icon">🔋</div><div class="name">供电系统</div><div class="spec">太阳能/电池</div></div>
+              <div class="part-card"><div class="icon">📌</div><div class="name">固定卡扣</div><div class="spec">导槽固定</div></div>
+              <div class="part-card"><div class="icon">📶</div><div class="name">无线模块</div><div class="spec">4G/LoRa</div></div>
+            </div>
+          </div>
+
+          <div class="detail-section">
+            <h3><span class="icon">📖</span> 核心原理</h3>
+            <div class="principle-box">
+              <p style="font-size:12px;color:var(--text2);line-height:1.8">
+                测斜管埋入土体或支护桩内，<strong style="color:var(--accent)">固定式测斜传感器</strong>在管内不同深度实时测量各深度倾斜角度，通过积分换算得到<strong style="color:var(--accent2)">深层水平位移</strong>曲线。
+              </p>
+              <div class="formula">
+                ΔX = Σ L<sub>i</sub> × sin(θ<sub>i</sub>)<br>
+                <span style="font-size:10px;color:var(--text3)">L<sub>i</sub>: 标距 &nbsp; θ<sub>i</sub>: 第i深度倾角</span>
+              </div>
+            </div>
+            <div class="principle-box" style="border-color:#a7f3d0;background:linear-gradient(135deg,#ecfdf5,#f0fdf4)">
+              <p style="font-size:11px;color:var(--text2);line-height:1.8;margin-bottom:8px"><strong style="color:var(--accent2)">适用场景：</strong></p>
+              <p style="font-size:11px;color:var(--text3);line-height:2">
+                🔹 深基坑支护桩/地连墙深层水平位移<br>
+                🔹 边坡滑移面深度监测<br>
+                🔹 挡土墙墙背土体位移<br>
+                🔹 大坝坝体内部变形<br>
+                🔹 路基/软基深层位移
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ====== 步骤1a：钻孔成孔 ====== -->
+        <div class="step-detail" id="detail-step1a">
+          <div class="step-number">1</div>
+          <div class="step-title">钻孔成孔</div>
+          <div class="step-desc">在监测点位使用钻机成孔，是整个安装流程的第一步，钻孔质量直接影响后续测斜管安装。</div>
+          <div class="substep"><div class="ss-num">①</div><div class="ss-text"><strong>测量定位</strong><br>根据设计图纸确定监测点位，用全站仪放样定位，标记钻孔中心位置。</div></div>
+          <div class="substep"><div class="ss-num">②</div><div class="ss-text"><strong>钻机就位</strong><br>钻机移至孔位，调平机架，确保钻杆<strong>垂直度偏差 ≤ 1%</strong>。</div></div>
+          <div class="substep"><div class="ss-num">③</div><div class="ss-text"><strong>旋转下钻</strong><br>孔径比测斜管大 <strong>50～100mm</strong>（一般 Ø130～Ø150mm），孔深大于监测深度 <strong>1～2m</strong>，匀速钻进至设计深度。</div></div>
+          <div class="substep"><div class="ss-num">④</div><div class="ss-text"><strong>提钻清孔</strong><br>钻至设计深度后，反复提钻清孔，<span class="warn">严禁塌孔</span>，确保孔壁完整、孔底沉渣清除干净。</div></div>
+        </div>
+
+        <!-- ====== 步骤1b：预埋测斜管 ====== -->
+        <div class="step-detail" id="detail-step1b">
+          <div class="step-number">2</div>
+          <div class="step-title">预埋测斜管</div>
+          <div class="step-desc">将测斜管逐节下放到钻孔中，密封连接，回填密实，是保证监测数据可靠的关键基础。</div>
+          <div class="substep"><div class="ss-num">①</div><div class="ss-text"><strong>下放测斜管</strong><br>管内一对<strong>导槽必须对准位移方向</strong>（基坑一般垂直支护面方向），管底用管堵密封，逐节下放。</div></div>
+          <div class="substep"><div class="ss-num">②</div><div class="ss-text"><strong>管节连接</strong><br>管节之间用专用接头连接，涂<strong>密封胶</strong>，确保接头处<strong>不渗水</strong>，每节连接后检查导槽方向一致性。</div></div>
+          <div class="substep"><div class="ss-num">③</div><div class="ss-text"><strong>回填密实</strong><br>管与孔壁之间用<strong>中粗砂回填</strong>，少量多次注水密实，<span class="warn">不能有空隙</span>，否则土体变形无法传递到管体。</div></div>
+          <div class="substep"><div class="ss-num">④</div><div class="ss-text"><strong>管口保护</strong><br>管口高出地面 <strong>20～30cm</strong>，设置保护井/保护盖，防止泥沙进入和人为破坏。</div></div>
+        </div>
+
+        <!-- ====== 步骤2 ====== -->
+        <div class="step-detail" id="detail-step2">
+          <div class="step-number">3</div>
+          <div class="step-title">下放自动化测斜传感器</div>
+          <div class="step-desc">将固定式测斜探头按设计深度安装到测斜管内，注意方向和深度精度。</div>
+          <div class="substep"><div class="ss-num">①</div><div class="ss-text"><strong>安装固定探头</strong><br>按设计深度，将固定式测斜探头用<strong>卡扣</strong>固定在测斜管内指定深度位置。</div></div>
+          <div class="substep"><div class="ss-num">②</div><div class="ss-text"><strong>导槽对位</strong><br>探头<strong>滑轮必须卡在导槽内</strong>，不能歪、不能卡阻，确保传感器能自由感应管体倾斜。</div></div>
+          <div class="substep"><div class="ss-num">③</div><div class="ss-text"><strong>X轴方向校准</strong><br>传感器 <strong>X 轴必须对准基坑外侧</strong>（位移方向），<span class="danger">方向装反数据无效！</span> 这是关键操作。</div></div>
+          <div class="substep"><div class="ss-num">④</div><div class="ss-text"><strong>分层安装</strong><br>一根测斜管可布置<strong>多个传感器</strong>，从上到下分层安装，间距一般为 0.5～1.5m。</div></div>
+        </div>
+
+        <!-- ====== 步骤3：线缆布设与采集供电（合并） ====== -->
+        <div class="step-detail" id="detail-step3">
+          <div class="step-number">4</div>
+          <div class="step-title">线缆布设与采集供电系统</div>
+          <div class="step-desc">将传感器线缆引出管口，连接采集设备与供电系统，实现自动化数据采集与远程传输。</div>
+          <div class="substep"><div class="ss-num">①</div><div class="ss-text"><strong>线缆汇总引出</strong><br>所有传感器线缆<strong>汇总到管口</strong>，穿 PE 管保护，线缆顺直布设，<span class="warn">不能打结、不能拉扯</span>，预留余量适应土体沉降。</div></div>
+          <div class="substep"><div class="ss-num">②</div><div class="ss-text"><strong>防水密封</strong><br>管口做好<strong>防水密封</strong>处理，使用防水接头和密封胶，防止泥沙、雨水进入测斜管内。</div></div>
+          <div class="substep"><div class="ss-num">③</div><div class="ss-text"><strong>采集箱安装</strong><br>管口旁安装<strong>防水采集箱</strong>，内置低功耗采集模块，将线缆接入采集箱，确保箱体密封等级 ≥ IP65。</div></div>
+          <div class="substep"><div class="ss-num">④</div><div class="ss-text"><strong>供电与传输</strong><br><strong>太阳能 + 蓄电池</strong>供电，配置 <strong>4G / LoRa</strong> 无线传输模块，接入自动化监测云平台，实现远程实时查看与报警。</div></div>
+        </div>
+
+        <!-- ====== 步骤4：零点校准 ====== -->
+        <div class="step-detail" id="detail-step4">
+          <div class="step-number">5</div>
+          <div class="step-title">零点校准（关键步骤）</div>
+          <div class="step-desc">安装完成后进行零点校准，获取初始基准数据，是保证监测数据可靠性的核心环节。</div>
+          <div class="substep"><div class="ss-num">①</div><div class="ss-text"><strong>静置稳定</strong><br>安装完成后<strong>静置 24 小时</strong>以上，等待土体应力重新分布并趋于稳定。</div></div>
+          <div class="substep"><div class="ss-num">②</div><div class="ss-text"><strong>后台清零</strong><br>在监测平台后台对<strong>各深度通道清零</strong>，记录此时的深层位移数据作为<strong>初始值</strong>。</div></div>
+          <div class="substep"><div class="ss-num">③</div><div class="ss-text"><strong>验证测试</strong><br>测试各深度倾角变化是否正常，对比不同深度数据，确认传感器工作状态和数据链路正常。</div></div>
+          <div class="warning-card" style="margin-top:16px;background:linear-gradient(135deg,#fffbeb,#fefce8);border-color:#fde68a">
+            <div class="w-icon">💡</div>
+            <div class="w-text" style="color:#78350f"><strong>提示：</strong>零点校准前切忌进行其他施工扰动，否则初始值偏差会影响整个监测周期的数据准确性。</div>
+          </div>
+        </div>
+
+        <!-- ====== 参数设置 ====== -->
+        <div class="step-detail" id="detail-params">
+          <div class="detail-section" style="text-align:center;padding:40px 20px;color:var(--text3)">
+            <div style="font-size:48px;margin-bottom:16px">⚙</div>
+            <p style="font-size:14px">参数配置面板已在弹窗中打开</p>
+          </div>
+        </div>
+
+        <!-- ====== 安装禁忌 ====== -->
+        <div class="step-detail" id="detail-warnings">
+          <div class="detail-section" style="text-align:center;padding:40px 20px;color:var(--text3)">
+            <div style="font-size:48px;margin-bottom:16px">🚫</div>
+            <p style="font-size:14px">安装禁忌面板已在弹窗中打开</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div id="statusbar">
+    <span><span class="status-dot ok"></span>Three.js r168</span>
+    <span id="status-text">就绪</span>
   </div>
 </div>
 
-<div id="gameScreen" class="screen">
-  <div class="top-bar">
-    <div class="top-bar-left"><div class="top-bar-title">📏 拉线位移计安装</div></div>
-    <div class="top-bar-center">
-      <div class="stat-item"><span class="stat-icon">⭐</span><span class="stat-value" id="scoreDisplay">0</span><span class="stat-label">分</span></div>
-      <div class="stat-item"><span class="stat-icon">⏱️</span><span class="stat-value" id="timerDisplay">00:00</span></div>
-      <div class="progress-bar-container"><div class="progress-bar-fill" id="progressBar" style="width:0%"></div></div>
-      <span class="progress-text" id="progressText">0/10</span>
+<!-- ====== 弹窗层 ====== -->
+<div id="modal-overlay" class="modal-overlay" style="display:none">
+  <!-- 参数设置弹窗 -->
+  <div id="modal-params" class="modal-box" style="display:none">
+    <div class="modal-header">
+      <h3><span class="icon">⚙</span> 自动化参数配置</h3>
+      <button class="modal-btn-minimize" onclick="minimizeModal()">─</button>
     </div>
-    <div class="top-bar-right"><button class="btn-hint" id="hintBtn" onclick="showHint()">💡 提示</button></div>
+    <div class="modal-body">
+      <table class="param-table">
+        <thead><tr><th>参数</th><th>建议值</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>采集频率</td><td>5～30 分钟/次</td><td>施工高峰期缩短间隔</td></tr>
+          <tr><td>休眠模式</td><td>开启</td><td>采集间隔休眠，延长电池寿命</td></tr>
+          <tr><td>报警阈值</td><td>按设计值设置</td><td>累计位移/速率双控</td></tr>
+          <tr><td>数据上传</td><td>实时 / 定时</td><td>4G/LoRa 传输至云平台</td></tr>
+          <tr><td>传感器量程</td><td>±15° / ±30° / ±60°</td><td>根据预估变形选择</td></tr>
+          <tr><td>分辨率</td><td>0.01mm/m</td><td>高精度测量需求</td></tr>
+          <tr><td>防护等级</td><td>IP67 / IP68</td><td>埋入式必须防水</td></tr>
+          <tr><td>电池续航</td><td>≥ 1 年</td><td>低功耗 + 太阳能补充</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="modal-footer">
+      <button class="modal-btn-primary" onclick="completeParams()">完成设置</button>
+    </div>
   </div>
-  <div class="game-body">
-    <div class="toolbar" id="toolbar"><div class="toolbar-title">工具 / 部件</div></div>
-    <div class="canvas-area" id="canvasArea">
-      <canvas id="gameCanvas"></canvas>
-      <div class="step-info" id="stepInfo"><div class="step-info-title" id="stepInfoTitle"></div><div class="step-info-desc" id="stepInfoDesc"></div></div>
-      <div class="hint-panel" id="hintPanel"><div class="hint-panel-title">💡 操作提示</div><div id="hintText"></div></div>
-      <div class="feedback-overlay" id="feedbackOverlay"></div>
+
+  <!-- 安装禁忌弹窗 -->
+  <div id="modal-warnings" class="modal-box" style="display:none">
+    <div class="modal-header">
+      <h3><span class="icon">🚫</span> 安装禁忌与注意事项</h3>
+      <button class="modal-btn-close" onclick="closeModal()">✕</button>
     </div>
-    <div class="right-panel"><div class="right-panel-title">安装步骤</div><div id="stepList"></div></div>
+    <div class="modal-body">
+      <div class="warning-card"><div class="w-icon">🚨</div><div class="w-text"><strong>导槽方向错误</strong><br>测斜管导槽<strong>必须对准位移方向</strong>（基坑一般垂直支护面），装反则所有数据无效，无法修正。</div></div>
+      <div class="warning-card"><div class="w-icon">🚨</div><div class="w-text"><strong>回填不密实</strong><br>回填砂一定要密实，不能有空隙。否则土体变形<strong>无法传递到管体</strong>，监测数据失真。</div></div>
+      <div class="warning-card"><div class="w-icon">🚨</div><div class="w-text"><strong>传感器滑轮未入槽</strong><br>传感器滑轮<strong>必须卡入导槽</strong>，不能悬空、歪斜，否则倾角测量不准确。</div></div>
+      <div class="warning-card"><div class="w-icon">🚨</div><div class="w-text"><strong>管口缺乏保护</strong><br>管口必须做好防护，避免<strong>车辆碾压、人为破坏</strong>、泥沙进入导致传感器损坏。</div></div>
+      <div class="warning-card"><div class="w-icon">🚨</div><div class="w-text"><strong>钻孔塌孔</strong><br>严禁钻孔过程中发生<strong>塌孔</strong>，塌孔会导致测斜管变形卡死，传感器无法安装或损坏。</div></div>
+    </div>
+    <div class="modal-footer">
+      <button class="modal-btn-secondary" onclick="closeModal()">知道了</button>
+    </div>
+  </div>
+
+  <!-- 最小化状态栏 -->
+  <div id="modal-minimized" class="modal-minimized" style="display:none" onclick="restoreModal()">
+    <span id="modal-minimized-text">参数配置</span>
+    <button class="modal-minimized-close" onclick="event.stopPropagation();closeModal()">✕</button>
   </div>
 </div>
 
-<div id="endScreen" class="end-popup">
-  <div class="end-popup-titlebar">
-    <span class="end-popup-title">🏆 安装完成 — 评分结果</span>
-    <div class="end-popup-btns">
-      <button class="end-popup-btn" onclick="minimizeEndScreen()" title="最小化">─</button>
-      <button class="end-popup-btn" onclick="closeEndScreen()" title="关闭并重新开始">✕</button>
-    </div>
-  </div>
-  <div class="end-popup-body">
-    <div class="end-icon">🎉</div>
-    <div class="end-title">安装完成!</div>
-    <div class="end-subtitle">拉线位移计已成功安装并校准</div>
-    <div class="end-stars" id="endStars"></div>
-    <div class="end-grade" id="endGrade"></div>
-    <div class="end-grade-label">综合评级</div>
-    <div class="end-stats">
-      <div class="end-stat-card"><div class="end-stat-value" id="endScore">0</div><div class="end-stat-label">总得分</div></div>
-      <div class="end-stat-card"><div class="end-stat-value" id="endTime">00:00</div><div class="end-stat-label">总用时</div></div>
-      <div class="end-stat-card"><div class="end-stat-value" id="endAccuracy">0%</div><div class="end-stat-label">操作准确率</div></div>
-    </div>
-    <button class="btn-restart" onclick="restartGame()">再 来 一 次</button>
-  </div>
-</div>
-<div id="endScreenMinimized" class="end-minimized-bar" onclick="restoreEndScreen()" style="display:none;">🏆 安装完成 — 点击查看评分</div>
-
-<script>
-const STEPS = [
-  { id:1, title:'点位确定', desc:'基准端：传感器装在稳定结构（支护桩、冠梁、稳定墙体）。位移端：拉绳固定在变形结构（边坡坡面、围护墙、基坑侧壁）。拉线方向与位移方向一致，尽量水平。', hint:'拖拽「📍 定位标记」到基准端（左·稳定结构）和位移端（右·变形结构）。拉线方向与位移方向一致！', tool:{emoji:'📍',name:'定位标记'}, score:120 },
-  { id:2, title:'安装传感器主体', desc:'清理安装面，打磨平整。用膨胀螺栓固定传感器底座，拧紧，保证完全不动。传感器出线口对准位移方向，避免拉绳侧向受力。', hint:'拖拽「🔧 传感器本体」到左侧基准面安装位置。出线口对准位移方向！', tool:{emoji:'🔧',name:'传感器本体'}, score:120 },
-  { id:3, title:'固定拉线端头', desc:'在变形结构上打孔，安装膨胀挂钩/锚固钉。拉绳挂钩挂牢，预紧拉直，不能松弛也不要过度紧绷。拉线角度偏差≤10°。', hint:'拖拽「🔗 拉线端头」到右侧变形体位置。拉绳预紧拉直，角度偏差≤10°！', tool:{emoji:'🔗',name:'拉线端头'}, score:130 },
-  { id:4, title:'布线与供电', desc:'线缆穿PE管保护，避免日晒、碾压、拉扯。内置锂电池装入电池仓，扣紧防水盖。无线模块（LoRa/4G）装在高处，保证信号。', hint:'拖拽「🔋 锂电池+PE管」到设备区域。内置锂电池+LoRa/4G模块！', tool:{emoji:'🔋',name:'电池+无线模块'}, score:110 },
-  { id:5, title:'防水密封', desc:'传感器出线口、接头打防水密封胶。接线盒密封，线缆接头缠防水胶带。露天安装可加防雨罩。', hint:'拖拽「💧 防水密封」到传感器和接线处。密封胶+防水胶带+防雨罩！', tool:{emoji:'💧',name:'防水密封'}, score:100 },
-  { id:6, title:'零点校准 ⭐', desc:'安装完成后静置10~30分钟。后台清零置零，记录初始值。测试拉动拉绳，数据正常变化。零点校准是精度的关键保障！', hint:'拖拽「🎯 校准工具」到传感器位置。静置后清零置零，测试拉绳！', tool:{emoji:'🎯',name:'校准工具'}, score:150 },
-  { id:7, title:'参数设置', desc:'采集频率5~30分钟1次，开启休眠模式，电池可用1~3年。设置阈值报警：位移超过设定值自动报警。', hint:'拖拽 ' +
-    '「📟 参数设置」到设备区域。5~30分钟采集，休眠省电！', tool:{emoji:'📟',name:'参数设置'}, score:110 },
-  { id:8, title:'防护措施', desc:'严禁拉绳打结、弯折、被异物卡住。避免雨水浸泡、泥沙磨损拉绳。检查拉线全程直线无弯折、无拖地、无遮挡。', hint:'拖拽「🛡️ 防护罩」覆盖传感器和拉线区域。拉绳防卡、防水、防磨损！', tool:{emoji:'🛡️',name:'防护罩'}, score:100 },
-  { id:9, title:'接线检查', desc:'检查所有接线牢固、无松动。PE管完整无破损。电池盖扣紧。无线模块信号正常。拉绳伸缩顺畅无卡顿。', hint:'拖拽 ' +
-    '「✅ 检查清单」到设备区域。逐项检查接线、拉绳、电池、信号！', tool:{emoji:'✅',name:'检查清单'}, score:100 },
-  { id:10, title:'连续观测验收', desc:'安装后连续观测24小时，数据稳定无漂移为合格。位移数据正常上传，报警阈值设置正确，设备运行正常。', hint:'拖拽📋 验收报告»到设备区域。24h无漂移即合格！', tool:{emoji:'📋',name:'验收报告'}, score:120 },
-];
-
-let gameState = { currentStep:0, score:0, totalAttempts:0, correctAttempts:0, startTime:null, timerInterval:null, elapsedSeconds:0, hintsUsed:0, completed:false, dropZoneRect:null };
-const startScreen=document.getElementById('startScreen'), gameScreen=document.getElementById('gameScreen'), endScreen=document.getElementById('endScreen');
-const canvas=document.getElementById('gameCanvas'), ctx=canvas.getContext('2d');
-const startDiagramCanvas=document.getElementById('startDiagramCanvas'), startCtx=startDiagramCanvas.getContext('2d');
-const toolbar=document.getElementById('toolbar'), stepList=document.getElementById('stepList');
-const canvasArea=document.getElementById('canvasArea'), hintPanel=document.getElementById('hintPanel');
-const hintText=document.getElementById('hintText'), feedbackOverlay=document.getElementById('feedbackOverlay');
-const scoreDisplay=document.getElementById('scoreDisplay'), timerDisplay=document.getElementById('timerDisplay');
-const progressBar=document.getElementById('progressBar'), progressText=document.getElementById('progressText');
-const stepInfoTitle=document.getElementById('stepInfoTitle'), stepInfoDesc=document.getElementById('stepInfoDesc');
-const hintBtn=document.getElementById('hintBtn');
-let groundDots=[], animFrame=null, dragData=null, touchDragStep=null, touchGhost=null;
-
-function rr(c,x,y,w,h,r){ r=Math.min(r,w/2,h/2); c.beginPath(); c.moveTo(x+r,y); c.lineTo(x+w-r,y); c.quadraticCurveTo(x+w,y,x+w,y+r); c.lineTo(x+w,y+h-r); c.quadraticCurveTo(x+w,y+h,x+w-r,y+h); c.lineTo(x+r,y+h); c.quadraticCurveTo(x,y+h,x,y+h-r); c.lineTo(x,y+r); c.quadraticCurveTo(x,y,x+r,y); c.closePath(); }
-
-// ============================
-// START DIAGRAM
-// ============================
-(function(){
-  const cw=680,ch=320,cx=cw/2,by=ch*0.72;
-  const g=startCtx.createLinearGradient(0,0,0,ch); g.addColorStop(0,'#0f1b3d'); g.addColorStop(0.5,'#1a1a2e'); g.addColorStop(1,'#16213e');
-  startCtx.fillStyle=g; startCtx.fillRect(0,0,cw,ch);
-  startCtx.strokeStyle='rgba(0,212,170,0.04)'; startCtx.lineWidth=1;
-  for(let x=0;x<cw;x+=40){startCtx.beginPath();startCtx.moveTo(x,0);startCtx.lineTo(x,ch);startCtx.stroke();}
-  for(let y=0;y<ch;y+=40){startCtx.beginPath();startCtx.moveTo(0,y);startCtx.lineTo(cw,y);startCtx.stroke();}
-
-  // ground - left side stable, right side with crack
-  const gg=startCtx.createLinearGradient(0,by,0,ch); gg.addColorStop(0,'#2d3a2e'); gg.addColorStop(1,'#1a261a');
-  startCtx.fillStyle=gg; startCtx.fillRect(0,by,cw,ch-by);
-  startCtx.strokeStyle='#4a7c4a'; startCtx.lineWidth=2; startCtx.beginPath(); startCtx.moveTo(0,by); startCtx.lineTo(cw,by); startCtx.stroke();
-
-  // crack on right side (deformation zone)
-  startCtx.strokeStyle='rgba(239,68,68,0.5)'; startCtx.lineWidth=2;
-  startCtx.beginPath(); startCtx.moveTo(cx+100,by); startCtx.quadraticCurveTo(cx+110,by+15,cx+105,by+30);
-  startCtx.quadraticCurveTo(cx+115,by+45,cx+108,by+55); startCtx.stroke();
-  startCtx.fillStyle='rgba(239,68,68,0.08)'; startCtx.fillRect(cx+95,by,30,ch-by);
-
-  // stable structure (left) - concrete wall
-  const wx=cx-200,ww=60,wh=80;
-  const wg=startCtx.createLinearGradient(wx-ww/2,by-wh,wx+ww/2,by);
-  wg.addColorStop(0,'#6b7280'); wg.addColorStop(1,'#4b5563');
-  startCtx.fillStyle=wg; rr(startCtx,wx-ww/2,by-wh,ww,wh,3); startCtx.fill();
-  startCtx.strokeStyle='#00d4aa'; startCtx.lineWidth=1.5; rr(startCtx,wx-ww/2,by-wh,ww,wh,3); startCtx.stroke();
-  // rebar lines
-  startCtx.strokeStyle='rgba(156,163,175,0.3)'; startCtx.lineWidth=1;
-  for(let i=0;i<4;i++){startCtx.beginPath();startCtx.moveTo(wx-ww/2+5,by-wh+10+i*18);startCtx.lineTo(wx+ww/2-5,by-wh+10+i*18);startCtx.stroke();}
-  startCtx.fillStyle='#00d4aa'; startCtx.font='bold 11px "Noto Sans SC"'; startCtx.textAlign='center';
-  startCtx.fillText('稳定结构',wx,by+16);
-  startCtx.fillStyle='rgba(0,212,170,0.5)'; startCtx.font='9px "Noto Sans SC"';
-  startCtx.fillText('（支护桩/冠梁）',wx,by+30);
-
-  // sensor body on left wall
-  const sx=wx+ww/2-5, sy=by-wh/2-10;
-  const sg=startCtx.createLinearGradient(sx,sy-20,sx+50,sy+20);
-  sg.addColorStop(0,'#374151'); sg.addColorStop(1,'#1f2937');
-  startCtx.fillStyle=sg; rr(startCtx,sx,sy-15,45,30,4); startCtx.fill();
-  startCtx.strokeStyle='#0ea5e9'; startCtx.lineWidth=1.5; rr(startCtx,sx,sy-15,45,30,4); startCtx.stroke();
-  startCtx.fillStyle='#0ea5e9'; startCtx.font='bold 8px "Noto Sans SC"';
-  startCtx.fillText('传感器',sx+22,sy+2);
-  // wire outlet
-  startCtx.fillStyle='#f59e0b'; startCtx.fillRect(sx+45,sy-3,8,6);
-  // LED
-  startCtx.fillStyle='#22c55e'; startCtx.beginPath(); startCtx.arc(sx+8,sy-8,3,0,Math.PI*2); startCtx.fill();
-
-  // deformation structure (right) - retaining wall
-  const dx=cx+180;
-  const dg2=startCtx.createLinearGradient(dx-40,by-60,dx+40,by);
-  dg2.addColorStop(0,'#7f1d1d'); dg2.addColorStop(1,'#5b2020');
-  startCtx.fillStyle=dg2; rr(startCtx,dx-40,by-60,80,60,3); startCtx.fill();
-  startCtx.strokeStyle='#ef4444'; startCtx.lineWidth=1.5; rr(startCtx,dx-40,by-60,80,60,3); startCtx.stroke();
-  // displacement arrow
-  startCtx.strokeStyle='rgba(239,68,68,0.6)'; startCtx.lineWidth=2;
-  startCtx.beginPath(); startCtx.moveTo(dx+40,by-30); startCtx.lineTo(dx+70,by-30); startCtx.stroke();
-  startCtx.fillStyle='#ef4444'; startCtx.beginPath(); startCtx.moveTo(dx+70,by-30); startCtx.lineTo(dx+62,by-35); startCtx.lineTo(dx+62,by-25); startCtx.closePath(); startCtx.fill();
-  startCtx.fillStyle='#ef4444'; startCtx.font='bold 11px "Noto Sans SC"'; startCtx.textAlign='center';
-  startCtx.fillText('变形结构',dx,by+16);
-  startCtx.fillStyle='rgba(239,68,68,0.5)'; startCtx.font='9px "Noto Sans SC"';
-  startCtx.fillText('（围护墙/坡面）',dx,by+30);
-
-  // anchor hook on right wall
-  startCtx.fillStyle='#9ca3af'; startCtx.beginPath(); startCtx.arc(dx-40,by-30,4,0,Math.PI*2); startCtx.fill();
-
-  // wire/cable between sensor and anchor
-  startCtx.strokeStyle='#f59e0b'; startCtx.lineWidth=3; startCtx.lineCap='round';
-  startCtx.beginPath(); startCtx.moveTo(sx+53,sy); startCtx.lineTo(dx-44,by-30); startCtx.stroke();
-  // wire highlight
-  startCtx.strokeStyle='rgba(250,204,21,0.3)'; startCtx.lineWidth=6;
-  startCtx.beginPath(); startCtx.moveTo(sx+53,sy); startCtx.lineTo(dx-44,by-30); startCtx.stroke();
-
-  // angle indicator
-  startCtx.strokeStyle='rgba(245,158,11,0.3)'; startCtx.lineWidth=1; startCtx.setLineDash([3,3]);
-  startCtx.beginPath(); startCtx.moveTo(sx+53,sy); startCtx.lineTo(sx+120,sy); startCtx.stroke();
-  startCtx.setLineDash([]);
-  startCtx.fillStyle='rgba(245,158,11,0.7)'; startCtx.font='9px sans-serif'; startCtx.textAlign='left';
-  startCtx.fillText('α≤10°',sx+75,sy-6);
-
-  // title bar
-  startCtx.fillStyle='rgba(0,212,170,0.1)'; rr(startCtx,cx-170,8,340,30,8); startCtx.fill();
-  startCtx.strokeStyle='rgba(0,212,170,0.3)'; startCtx.lineWidth=1; rr(startCtx,cx-170,8,340,30,8); startCtx.stroke();
-  startCtx.fillStyle='#00d4aa'; startCtx.font='bold 13px "Noto Sans SC"'; startCtx.textAlign='center';
-  startCtx.fillText('📏 系统布局：稳定端 + 变形端（水平安装）',cx,28);
-
-  // components label
-  startCtx.fillStyle='rgba(255,255,255,0.3)'; startCtx.font='9px "Noto Sans SC"';
-  startCtx.fillText('传感器本体 + 拉绳 + 锚固点 + 锂电池 + 防水密封',cx,ch-10);
-})();
-
-(function(){
-  const list=document.getElementById('startStepsList');
-  STEPS.forEach((s,i)=>{const d=document.createElement('div');d.className='start-step-item';d.innerHTML='<div class="start-step-num">'+(i+1)+'</div><br>'+s.title;list.appendChild(d);});
-})();
-
-function showScreen(s){[startScreen,gameScreen].forEach(function(el){el.classList.remove('active');});s.classList.add('active');}
-
-function startGame(){
-  gameState={currentStep:0,score:0,totalAttempts:0,correctAttempts:0,startTime:Date.now(),timerInterval:null,elapsedSeconds:0,hintsUsed:0,completed:false,dropZoneRect:null};
-  groundDots=[]; showScreen(gameScreen); resizeCanvas(); buildToolbar(); buildStepList(); updateUI(); startTimer(); startAnimation();
-}
-function restartGame(){stopTimer();if(animFrame){cancelAnimationFrame(animFrame);animFrame=null;}touchDragStep=null;dragData=null;hintPanel.classList.remove('show');document.getElementById('endScreen').classList.remove('show');document.getElementById('endScreenMinimized').style.display='none';document.getElementById('gameScreen').classList.remove('behind-popup');showScreen(startScreen);}
-
-function startTimer(){clearInterval(gameState.timerInterval);gameState.startTime=Date.now();gameState.timerInterval=setInterval(function(){gameState.elapsedSeconds=Math.floor((Date.now()-gameState.startTime)/1000);var m=String(Math.floor(gameState.elapsedSeconds/60)).padStart(2,'0');var s=String(gameState.elapsedSeconds%60).padStart(2,'0');timerDisplay.textContent=m+':'+s;},500);}
-function stopTimer(){clearInterval(gameState.timerInterval);}
-
-function resizeCanvas(){var a=canvasArea;canvas.width=Math.max(680,a.clientWidth-40);canvas.height=Math.max(480,a.clientHeight-120);canvas.style.width=canvas.width+'px';canvas.style.height=canvas.height+'px';groundDots=[];}
-window.addEventListener('resize',function(){if(gameScreen.classList.contains('active')&&!gameState.completed){resizeCanvas();drawScene();}});
-
-function buildToolbar(){toolbar.querySelectorAll('.tool-item').forEach(function(i){i.remove();});STEPS.forEach(function(step,idx){var d=document.createElement('div');d.className='tool-item';d.dataset.stepIndex=idx;if(idx<gameState.currentStep)d.classList.add('used');d.innerHTML='<span class="tool-emoji">'+step.tool.emoji+'</span><span class="tool-name">'+step.tool.name+'</span>';d.setAttribute('draggable',idx===gameState.currentStep?'true':'false');if(idx!==gameState.currentStep)d.style.opacity=idx<gameState.currentStep?'0.3':'0.5';d.addEventListener('dragstart',onDragStart);d.addEventListener('dragend',onDragEnd);toolbar.appendChild(d);});}
-function buildStepList(){stepList.innerHTML='';STEPS.forEach(function(step,idx){var d=document.createElement('div');d.className='step-list-item';if(idx<gameState.currentStep)d.classList.add('completed');if(idx===gameState.currentStep)d.classList.add('active');d.innerHTML='<span class="step-list-num">'+(idx+1)+'</span><span>'+step.title+'</span>';stepList.appendChild(d);});}
-function updateUI(){var step=STEPS[gameState.currentStep];scoreDisplay.textContent=gameState.score;var c=gameState.currentStep,t=STEPS.length;progressBar.style.width=(c/t*100)+'%';progressText.textContent=c+'/'+t;if(step){stepInfoTitle.textContent='\u6b65\u9aa4 '+step.id+'\uff1a'+step.title;stepInfoDesc.textContent=step.desc;}else if(gameState.completed){stepInfoTitle.textContent='\u5b89\u88c5\u5b8c\u6210\uff01';stepInfoDesc.textContent='\u62c9\u7ebf\u4f4d\u79fb\u8ba1\u5df2\u6210\u529f\u5b89\u88c5\u5e76\u6821\u51c6\uff0c\u67e5\u770b\u8bc4\u5206\u7ed3\u679c\u3002';}hintBtn.disabled=gameState.completed;hintPanel.classList.remove('show');}
-function showHint(){if(gameState.completed)return;var s=STEPS[gameState.currentStep];if(!s)return;gameState.hintsUsed++;hintText.textContent=s.hint;hintPanel.classList.add('show');setTimeout(function(){hintPanel.classList.remove('show');},6000);}
-function showFeedback(ok){feedbackOverlay.className='feedback-overlay '+(ok?'correct':'wrong');feedbackOverlay.textContent=ok?'\u2713 \u64cd\u4f5c\u6b63\u786e\uff01':'\u2717 \u64cd\u4f5c\u9519\u8bef\uff0c\u8bf7\u91cd\u8bd5';feedbackOverlay.classList.add('show');setTimeout(function(){feedbackOverlay.classList.remove('show');},1200);}
-
-function handleDrop(x,y){
-  var idx=gameState.currentStep;
-  var zone=getDropZone();
-  if(!zone)return;
-  var inZone=x>=zone.x&&x<=zone.x+zone.w&&y>=zone.y&&y<=zone.y+zone.h;
-  gameState.totalAttempts++;
-  if(inZone){
-    gameState.correctAttempts++;
-    var step=STEPS[gameState.currentStep];
-    var penalty=Math.min(gameState.hintsUsed*10,30);
-    gameState.score+=Math.max(step.score-penalty,50);
-    gameState.hintsUsed=0;
-    showFeedback(true);
-    flashTool(gameState.currentStep,'correct-flash');
-    gameState.currentStep++;
-    if(gameState.currentStep>=STEPS.length){
-      gameState.completed=true; stopTimer(); buildToolbar(); buildStepList(); updateUI(); drawScene();
-      setTimeout(showEndScreen,1500);
-    } else {
-      buildToolbar(); buildStepList(); updateUI(); drawScene();
-    }
-  } else {
-    showFeedback(false);
-    flashTool(gameState.currentStep,'wrong-flash');
-    gameState.score=Math.max(0,gameState.score-20);
-    updateUI();
+<!-- Three.js -->
+<script type="importmap">
+{
+  "imports":{
+    "three":"https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
   }
 }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-// DRAG & DROP
-function onDragStart(e){var idx=parseInt(e.currentTarget.dataset.stepIndex);if(idx!==gameState.currentStep){e.preventDefault();return;}dragData={stepIndex:idx};e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',idx.toString());var step=STEPS[idx];var ghost=document.createElement('div');ghost.className='drag-ghost';ghost.textContent=step.tool.emoji+' '+step.tool.name;ghost.style.top='-9999px';ghost.style.left='-9999px';document.body.appendChild(ghost);requestAnimationFrame(function(){requestAnimationFrame(function(){ghost.remove();});});e.dataTransfer.setDragImage(ghost,ghost.offsetWidth/2,ghost.offsetHeight/2);}
-function onDragEnd(e){dragData=null;}
-canvas.addEventListener('dragover',function(e){e.preventDefault();e.dataTransfer.dropEffect='move';});
-canvas.addEventListener('dragleave',function(){canvas.style.cursor='default';});
-canvas.addEventListener('drop',function(e){e.preventDefault();canvas.style.cursor='default';if(!dragData&&dragData!==0)return;var idx=dragData.stepIndex;if(idx!==gameState.currentStep)return;var rect=canvas.getBoundingClientRect();var sx=canvas.width/rect.width,sy=canvas.height/rect.height;var x=(e.clientX-rect.left)*sx,y=(e.clientY-rect.top)*sy;handleDrop(x,y);dragData=null;});
-function flashTool(si,cls){toolbar.querySelectorAll('.tool-item').forEach(function(item){if(parseInt(item.dataset.stepIndex)===si){item.classList.add(cls);setTimeout(function(){item.classList.remove(cls);},600);}});}
+// ============================================================
+// 全局变量
+// ============================================================
+let scene, camera, renderer, controls;
+let currentView = 'overview';
+const clock = new THREE.Clock();
+let animationTimeline = null; // 当前播放的动画时间线
+let isAutoPlaying = false;
 
-// TOUCH
-toolbar.addEventListener('touchstart',function(e){var ti=e.target.closest('.tool-item');if(!ti)return;var idx=parseInt(ti.dataset.stepIndex);if(idx!==gameState.currentStep)return;touchDragStep=idx;e.preventDefault();var step=STEPS[idx];touchGhost=document.createElement('div');touchGhost.className='drag-ghost';touchGhost.textContent=step.tool.emoji+' '+step.tool.name;document.body.appendChild(touchGhost);var t=e.touches[0];touchGhost.style.left=t.clientX+'px';touchGhost.style.top=t.clientY+'px';},{passive:false});
-toolbar.addEventListener('touchmove',function(e){if(touchDragStep===null)return;e.preventDefault();if(touchGhost){var t=e.touches[0];touchGhost.style.left=t.clientX+'px';touchGhost.style.top=t.clientY+'px';}},{passive:false});
-toolbar.addEventListener('touchend',function(e){if(touchDragStep===null)return;var t=e.changedTouches[0];var rect=canvas.getBoundingClientRect();var sx=canvas.width/rect.width,sy=canvas.height/rect.height;var x=(t.clientX-rect.left)*sx,y=(t.clientY-rect.top)*sy;handleDrop(x,y);touchDragStep=null;if(touchGhost){touchGhost.remove();touchGhost=null;}});
-toolbar.addEventListener('touchcancel',function(){touchDragStep=null;if(touchGhost){touchGhost.remove();touchGhost=null;}});
+// 动画状态
+const animState = {
+  drillingY: 0,        // 步骤1 钻头位置
+  pipeY: 14,           // 步骤1 测斜管插入深度
+  sandFill: 0,         // 步骤1 回填砂高度
+  sensorDropY: 0,      // 步骤2 传感器下放进度
+  sensorIdx: 0,        // 步骤2 当前安装的传感器索引
+  cableGrow: 0,        // 步骤3 线缆生长进度
+  cableIdx: 0,         // 步骤3 当前布设线缆索引
+  dataBoxSlide: -3,    // 步骤4 采集箱滑入
+  calibrationPulse: 0, // 步骤5 校准脉冲
+  curveGrow: 0         // 步骤5 位移曲线绘制进度
+};
 
-// ============================
-// DROP ZONES
-// ============================
-function getDropZone(){var cw=canvas.width,ch=canvas.height,s=gameState.currentStep;if(s>=STEPS.length)return null;var cx=cw/2,by=ch*0.7;switch(s){
-  case 0: return{x:cx-300,y:by-80,w:600,h:100};   // markers
-  case 1: return{x:cx-300,y:by-160,w:200,h:120};   // sensor body (left)
-  case 2: return{x:cx+100,y:by-80,w:200,h:100};    // wire end (right)
-  case 3: return{x:cx-280,y:by-140,w:160,h:120};   // battery + PE tube
-  case 4: return{x:cx-300,y:by-160,w:220,h:140};   // waterproof seal
-  case 5: return{x:cx-300,y:by-160,w:200,h:120};   // calibration
-  case 6: return{x:cx-180,y:by-260,w:360,h:180};   // parameter setup
-  case 7: return{x:cx-300,y:by-180,w:600,h:180};   // protection cover
-  case 8: return{x:cx-300,y:by-260,w:600,h:280};   // inspection checklist
-  case 9: return{x:cx-300,y:by-260,w:600,h:280};   // acceptance
-  default: return null;
-}}
+// 3D对象
+const groups = {
+  ground: null, soil: null, pileWall: null,
+  inclinometerPipe: null, sensors: null, cables: null,
+  dataBox: null, displacementCurve: null
+};
 
-// ============================
-// COORDINATE SYSTEM
-// ============================
-// Wall left (stable): cx-200, wall right (deform): cx+180
-// Ground line: by = ch*0.7
-// Sensor mount: left wall right face, at by - wallH/2
+// 动画专用对象
+const animObjects = {
+  drillBit: null,      // 钻头
+  fallingSand: [],     // 回填砂粒子
+  dirtParticles: [],   // 钻孔泥土飞溅粒子
+  pipeTemp: null,      // 动画用临时管段
+  sensorTemp: null,    // 动画用下放中的传感器
+  cableTemp: [],       // 动画用生长中的线缆
+  calibrationRings: [] // 校准脉冲环
+};
 
-// ============================
-// DRAWING
-// ============================
-function drawScene(){var cw=canvas.width,ch=canvas.height;ctx.clearRect(0,0,cw,ch);var cx=cw/2,by=ch*0.7,c=gameState.currentStep;
-  drawBG(cw,ch);
-  drawGround(cw,ch,by);
-  drawStructures(cx,by);
-  if(c>0) drawMarkers(cx,by);
-  if(c>1) drawSensorBody(cx,by);
-  if(c>2) drawWireAndAnchor(cx,by);
-  if(c>3) drawBatteryModule(cx,by);
-  if(c>4) drawSeal(cx,by);
-  if(c>5) drawCalibration(cx,by);
-  if(c>6) drawParamDisplay(cx,by);
-  if(c>7) drawProtection(cx,by);
-  if(c>8) drawInspection(cx,by);
-  if(c>9) drawAcceptance(cx,by);
-  if(!gameState.completed) drawDropZone();
-  if(!gameState.completed) drawStepInd(cw,ch);
+// ============================================================
+// 初始化
+// ============================================================
+function initThree() {
+  const container = document.getElementById('view-area');
+  const canvas = document.getElementById('three-canvas');
+
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xe8f4f8);
+  scene.fog = new THREE.FogExp2(0xe8f4f8, 0.012);
+
+  camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 200);
+  camera.position.set(12, 8, 14);
+
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setSize(container.clientWidth, container.clientHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.8;
+
+  controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.target.set(0, -3, 0);
+
+  // 亮色灯光
+  const ambient = new THREE.AmbientLight(0xffffff, 0.7);
+  scene.add(ambient);
+
+  const sun = new THREE.DirectionalLight(0xfff5e0, 1.5);
+  sun.position.set(10, 18, 12);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.camera.near = 0.5;
+  sun.shadow.camera.far = 60;
+  sun.shadow.camera.left = -18;
+  sun.shadow.camera.right = 18;
+  sun.shadow.camera.top = 18;
+  sun.shadow.camera.bottom = -18;
+  scene.add(sun);
+
+  const fill = new THREE.DirectionalLight(0xc0d8ff, 0.6);
+  fill.position.set(-8, 10, -6);
+  scene.add(fill);
+
+  const hemi = new THREE.HemisphereLight(0x87ceeb, 0x98c379, 0.4);
+  scene.add(hemi);
+
+  buildScene();
+  setCameraFor('overview');
+
+  window.addEventListener('resize', onResize);
+
+  document.getElementById('webgl-badge').textContent = '● WebGL 就绪';
+  document.getElementById('webgl-badge').style.background = 'rgba(5,150,105,.3)';
+
+  animate();
 }
 
-function drawBG(cw,ch){var g=ctx.createLinearGradient(0,0,0,ch);g.addColorStop(0,'#0a0f2e');g.addColorStop(0.4,'#0f1b3d');g.addColorStop(1,'#16213e');ctx.fillStyle=g;ctx.fillRect(0,0,cw,ch);ctx.strokeStyle='rgba(0,212,170,0.03)';ctx.lineWidth=1;for(var x=0;x<cw;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,ch);ctx.stroke();}for(var y=0;y<ch;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(cw,y);ctx.stroke();}}
+// ============================================================
+// 构建场景
+// ============================================================
+function buildScene() {
+  buildGround();
+  buildSoilLayers();
+  buildPileWall();
+  buildInclinometerPipe();
+  buildSensors();
+  buildCables();
+  buildDataBox();
+  buildDisplacementCurve();
+  buildDrillBit();
+  buildGrid();
+}
 
-function drawGround(cw,ch,by){
-  // soil/earth gradient
-  var g=ctx.createLinearGradient(0,by,0,ch);g.addColorStop(0,'#3d3226');g.addColorStop(0.3,'#2d2518');g.addColorStop(1,'#1a1810');
-  ctx.fillStyle=g; ctx.fillRect(0,by,cw,ch-by);
-  // grass/ground line
-  ctx.strokeStyle='#5a7a4a'; ctx.lineWidth=2;
-  ctx.beginPath(); ctx.moveTo(0,by); ctx.lineTo(cw,by); ctx.stroke();
-  // grass tufts
-  ctx.strokeStyle='rgba(90,122,74,0.5)'; ctx.lineWidth=1;
-  for(var x=10;x<cw;x+=25){
-    var h=4+Math.sin(x*0.3)*3;
-    ctx.beginPath();ctx.moveTo(x,by);ctx.lineTo(x-2,by-h);ctx.stroke();
-    ctx.beginPath();ctx.moveTo(x,by);ctx.lineTo(x+3,by-h+1);ctx.stroke();
+// ============================================================
+// 地面
+// ============================================================
+function buildGround() {
+  groups.ground = new THREE.Group();
+  const geo = new THREE.PlaneGeometry(50, 50);
+  const mat = new THREE.MeshStandardMaterial({ color: 0x8fbc8f, roughness: 0.95, metalness: 0.0 });
+  const ground = new THREE.Mesh(geo, mat);
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = 0.01;
+  ground.receiveShadow = true;
+  groups.ground.add(ground);
+  scene.add(groups.ground);
+}
+
+// ============================================================
+// 土层 — 已移除，仅保留整块地面
+// ============================================================
+function buildSoilLayers() {
+  groups.soil = new THREE.Group();
+  // 土层已删除，只保留地面 (buildGround)
+  scene.add(groups.soil);
+}
+
+// ============================================================
+// 支护桩墙
+// ============================================================
+function buildPileWall() {
+  groups.pileWall = new THREE.Group();
+  // 支护桩墙 — 改为薄面板（截面示意）
+  const wallGeo = new THREE.BoxGeometry(0.15, 14, 6);
+  const wallMat = new THREE.MeshStandardMaterial({
+    color: 0x8090a0, roughness: 0.6, metalness: 0.3,
+    transparent: true, opacity: 0.45, side: THREE.DoubleSide
+  });
+  const wall = new THREE.Mesh(wallGeo, wallMat);
+  wall.position.set(-4, -7, 2);
+  groups.pileWall.add(wall);
+
+  // 冠梁
+  const crownGeo = new THREE.BoxGeometry(0.8, 0.6, 6.5);
+  const crownMat = new THREE.MeshStandardMaterial({
+    color: 0x90a0b0, roughness: 0.5, metalness: 0.4,
+    transparent: true, opacity: 0.55
+  });
+  const crown = new THREE.Mesh(crownGeo, crownMat);
+  crown.position.set(-4, 0.3, 2);
+  groups.pileWall.add(crown);
+
+  const s1 = makeTextSprite('基坑内侧', { fontSize: 28, color: '#2563eb' });
+  s1.position.set(-5.5, 2, 2); s1.scale.set(2.5, 0.625, 1);
+  groups.pileWall.add(s1);
+
+  const s2 = makeTextSprite('基坑外侧', { fontSize: 28, color: '#d97706' });
+  s2.position.set(4, 2, 2); s2.scale.set(2.5, 0.625, 1);
+  groups.pileWall.add(s2);
+
+  const arrow = new THREE.ArrowHelper(new THREE.Vector3(1,0,0), new THREE.Vector3(2,-3,5.3), 2.5, 0xe05050, 0.4, 0.2);
+  groups.pileWall.add(arrow);
+
+  const s3 = makeTextSprite('位移方向', { fontSize: 24, color: '#e05050' });
+  s3.position.set(3.5, -2.3, 5.3); s3.scale.set(2, 0.5, 1);
+  groups.pileWall.add(s3);
+
+  for (let d = 0; d <= 12; d += 2) {
+    const g = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(6.8, -d, 5.5), new THREE.Vector3(7.3, -d, 5.5)
+    ]);
+    const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0x4a7aaa, opacity: 0.7, transparent: true }));
+    groups.pileWall.add(l);
+    const lb = makeTextSprite(`-${d}m`, { fontSize: 22, color: '#4a7aaa' });
+    lb.position.set(8.2, -d, 5.5); lb.scale.set(1.5, 0.4, 1);
+    groups.pileWall.add(lb);
   }
-  // ground dots
-  if(groundDots.length===0){for(var i=0;i<25;i++)groundDots.push({x:Math.random()*cw,y:by+10+Math.random()*(ch-by-20),r:1+Math.random()*1.5});}
-  ctx.fillStyle='rgba(120,100,70,0.2)';groundDots.forEach(function(d){ctx.beginPath();ctx.arc(d.x,d.y,d.r,0,Math.PI*2);ctx.fill();});
+  scene.add(groups.pileWall);
 }
 
-// Base structures (always visible) - left stable wall, right deformation wall
-function drawStructures(cx,by){
-  // LEFT: Stable concrete wall (支护桩/冠梁)
-  var lw=60,lh=90,lx=cx-200-lw/2,ly=by-lh;
-  ctx.save();
-  var lg=ctx.createLinearGradient(lx,ly,lx+lw,ly+lh);lg.addColorStop(0,'#6b7280');lg.addColorStop(0.5,'#4b5563');lg.addColorStop(1,'#374151');
-  ctx.fillStyle=lg; rr(ctx,lx,ly,lw,lh,4); ctx.fill();
-  // rebar pattern
-  ctx.strokeStyle='rgba(156,163,175,0.25)'; ctx.lineWidth=1;
-  for(var i=0;i<5;i++){ctx.beginPath();ctx.moveTo(lx+5,ly+8+i*16);ctx.lineTo(lx+lw-5,ly+8+i*16);ctx.stroke();}
-  for(var j=0;j<2;j++){ctx.beginPath();ctx.moveTo(lx+20+j*20,ly+5);ctx.lineTo(lx+20+j*20,ly+lh-5);ctx.stroke();}
-  ctx.strokeStyle='#00d4aa'; ctx.lineWidth=1.5; rr(ctx,lx,ly,lw,lh,4); ctx.stroke();
-  // label
-  ctx.fillStyle='#00d4aa'; ctx.font='bold 11px "Noto Sans SC"'; ctx.textAlign='center';
-  ctx.fillText('稳定结构',cx-200,by+16);
-  ctx.fillStyle='rgba(0,212,170,0.4)'; ctx.font='8px "Noto Sans SC"';
-  ctx.fillText('支护桩 / 冠梁',cx-200,by+28);
-  ctx.restore();
+// ============================================================
+// 测斜管
+// ============================================================
+function buildInclinometerPipe() {
+  groups.inclinometerPipe = new THREE.Group();
 
-  // RIGHT: Deformation wall (围护墙/坡面)
-  var rw=70,rh=80,rx=cx+180-rw/2,ry=by-rh;
-  ctx.save();
-  var rg=ctx.createLinearGradient(rx,ry,rx+rw,ry+rh);rg.addColorStop(0,'#7f1d1d');rg.addColorStop(0.5,'#5b2020');rg.addColorStop(1,'#3f1515');
-  ctx.fillStyle=rg; rr(ctx,rx,ry,rw,rh,4); ctx.fill();
-  // cracks on deformation wall
-  ctx.strokeStyle='rgba(239,68,68,0.4)'; ctx.lineWidth=1;
-  ctx.beginPath();ctx.moveTo(rx+20,ry+10);ctx.quadraticCurveTo(rx+25,ry+30,rx+18,ry+50);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(rx+50,ry+5);ctx.quadraticCurveTo(rx+55,ry+25,rx+48,ry+45);ctx.stroke();
-  // displacement arrow
-  ctx.strokeStyle='rgba(239,68,68,0.6)'; ctx.lineWidth=2;
-  ctx.beginPath(); ctx.moveTo(rx+rw+5,ry+rh/2); ctx.lineTo(rx+rw+35,ry+rh/2); ctx.stroke();
-  ctx.fillStyle='#ef4444'; ctx.beginPath();
-  ctx.moveTo(rx+rw+35,ry+rh/2); ctx.lineTo(rx+rw+28,ry+rh/2-5); ctx.lineTo(rx+rw+28,ry+rh/2+5); ctx.closePath(); ctx.fill();
-  ctx.fillStyle='rgba(239,68,68,0.6)'; ctx.font='9px "Noto Sans SC"'; ctx.textAlign='left';
-  ctx.fillText('位移方向',rx+rw+8,ry+rh/2-8);
-  ctx.strokeStyle='#ef4444'; ctx.lineWidth=1.5; rr(ctx,rx,ry,rw,rh,4); ctx.stroke();
-  // label
-  ctx.fillStyle='#ef4444'; ctx.font='bold 11px "Noto Sans SC"'; ctx.textAlign='center';
-  ctx.fillText('变形结构',cx+180,by+16);
-  ctx.fillStyle='rgba(239,68,68,0.4)'; ctx.font='8px "Noto Sans SC"';
-  ctx.fillText('围护墙 / 坡面',cx+180,by+28);
-  ctx.restore();
+  const R = 0.15, H = 12;
+  // 管体
+  const geo = new THREE.CylinderGeometry(R, R, H, 16, 1, true);
+  const mat = new THREE.MeshStandardMaterial({
+    color: 0xe0e8f0, roughness: 0.3, metalness: 0.15,
+    transparent: true, opacity: 0.45, side: THREE.DoubleSide
+  });
+  const pipe = new THREE.Mesh(geo, mat);
+  pipe.position.set(0, -H/2, 2);
+  groups.inclinometerPipe.add(pipe);
 
-  // Distance label between structures
-  ctx.save();
-  ctx.strokeStyle='rgba(255,255,255,0.15)'; ctx.lineWidth=1; ctx.setLineDash([4,4]);
-  ctx.beginPath();ctx.moveTo(cx-200,by+35);ctx.lineTo(cx+180,by+35);ctx.stroke();ctx.setLineDash([]);
-  ctx.fillStyle='rgba(255,255,255,0.3)'; ctx.font='9px "Noto Sans SC"'; ctx.textAlign='center';
-  ctx.fillText('水平距离',cx-10,by+48);
-  ctx.restore();
-}
+  // 管口
+  const capGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.3, 16);
+  const capMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.4, metalness: 0.3 });
+  groups.inclinometerPipe.add(new THREE.Mesh(capGeo, capMat));
+  groups.inclinometerPipe.children[1].position.set(0, 0.15, 2);
 
-// Step 1: Location markers
-function drawMarkers(cx,by){
-  ctx.save();
-  // Left marker (基准端)
-  ctx.fillStyle='#00d4aa'; ctx.shadowColor='#00d4aa'; ctx.shadowBlur=10;
-  ctx.beginPath(); ctx.arc(cx-200,by-100,7,0,Math.PI*2); ctx.fill();
-  ctx.shadowBlur=0;
-  ctx.fillRect(cx-200-1.5,by-100,3,12);
-  // pulse ring
-  var t=Date.now()/1000;
-  ctx.strokeStyle='rgba(0,212,170,0.2)'; ctx.lineWidth=1;
-  ctx.beginPath(); ctx.arc(cx-200,by-100,12+Math.sin(t*2)*3,0,Math.PI*2); ctx.stroke();
-  ctx.fillStyle='rgba(255,255,255,0.8)'; ctx.font='bold 10px "Noto Sans SC"'; ctx.textAlign='center';
-  ctx.fillText('基准端',cx-200,by-116);
+  // 保护盖
+  const coverGeo = new THREE.CylinderGeometry(0.35, 0.35, 0.15, 16);
+  const coverMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.4, metalness: 0.2 });
+  const cover = new THREE.Mesh(coverGeo, coverMat);
+  cover.position.set(0, 0.4, 2);
+  cover.name = 'pipeCover';
+  groups.inclinometerPipe.add(cover);
 
-  // Right marker (位移端)
-  ctx.fillStyle='#ef4444'; ctx.shadowColor='#ef4444'; ctx.shadowBlur=10;
-  ctx.beginPath(); ctx.arc(cx+180,by-90,7,0,Math.PI*2); ctx.fill();
-  ctx.shadowBlur=0;
-  ctx.fillRect(cx+180-1.5,by-90,3,12);
-  ctx.strokeStyle='rgba(239,68,68,0.2)'; ctx.lineWidth=1;
-  ctx.beginPath(); ctx.arc(cx+180,by-90,12+Math.sin(t*2+1)*3,0,Math.PI*2); ctx.stroke();
-  ctx.fillStyle='rgba(255,255,255,0.8)'; ctx.font='bold 10px "Noto Sans SC"'; ctx.textAlign='center';
-  ctx.fillText('位移端',cx+180,by-106);
-  ctx.restore();
-}
+  // 管底
+  const bGeo = new THREE.CylinderGeometry(0.16, 0.16, 0.1, 16);
+  const bMat = new THREE.MeshStandardMaterial({ color: 0x606070, roughness: 0.5 });
+  const bottom = new THREE.Mesh(bGeo, bMat);
+  bottom.position.set(0, -H + 0.05, 2);
+  groups.inclinometerPipe.add(bottom);
 
-// Step 2: Sensor body installed on left wall
-function drawSensorBody(cx,by){
-  ctx.save();
-  var sx=cx-200+30+3, sy=by-55; // right face of left wall, middle height
-  var sw=50,sh=30;
-  // shadow
-  ctx.fillStyle='rgba(0,0,0,0.3)'; rr(ctx,sx+3,sy+3,sw,sh,5); ctx.fill();
-  // body
-  var sg=ctx.createLinearGradient(sx,sy,sx+sw,sy+sh);sg.addColorStop(0,'#374151');sg.addColorStop(1,'#1f2937');
-  ctx.fillStyle=sg; rr(ctx,sx,sy,sw,sh,5); ctx.fill();
-  ctx.strokeStyle='#0ea5e9'; ctx.lineWidth=1.5; rr(ctx,sx,sy,sw,sh,5); ctx.stroke();
-  // mounting bracket
-  ctx.fillStyle='#6b7280';
-  ctx.fillRect(sx-8,sy+sh/2-3,8,6);
-  // expansion bolts
-  ctx.fillStyle='#9ca3af';
-  ctx.beginPath();ctx.arc(sx-4,sy+sh/2-3,2.5,0,Math.PI*2);ctx.fill();
-  ctx.beginPath();ctx.arc(sx-4,sy+sh/2+3,2.5,0,Math.PI*2);ctx.fill();
-  // spool/drum (拉绳出口)
-  ctx.fillStyle='#d1d5db'; ctx.beginPath(); ctx.arc(sx+sw-8,sy+sh/2,6,0,Math.PI*2); ctx.fill();
-  ctx.strokeStyle='#6b7280'; ctx.lineWidth=1; ctx.stroke();
-  ctx.fillStyle='#9ca3af'; ctx.beginPath(); ctx.arc(sx+sw-8,sy+sh/2,3,0,Math.PI*2); ctx.fill();
-  // wire outlet (出线口)
-  ctx.fillStyle='#f59e0b'; ctx.fillRect(sx,sy-3,10,6);
-  ctx.fillStyle='rgba(245,158,11,0.5)'; ctx.font='7px sans-serif'; ctx.textAlign='left';
-  ctx.fillText('OUT',sx+1,sy-6);
-  // LED indicator
-  var t=Date.now()/1000;
-  ctx.fillStyle=Math.sin(t*2)>0?'#22c55e':'#1a4a2e';
-  ctx.shadowColor=Math.sin(t*2)>0?'#22c55e':'transparent';
-  ctx.shadowBlur=Math.sin(t*2)>0?5:0;
-  ctx.beginPath();ctx.arc(sx+12,sy+6,3,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
-  // brand label
-  ctx.fillStyle='rgba(255,255,255,0.5)'; ctx.font='bold 7px sans-serif'; ctx.textAlign='center';
-  ctx.fillText('DISP',sx+sw/2,sy+sh-5);
-  // label
-  ctx.fillStyle='#0ea5e9'; ctx.font='bold 10px "Noto Sans SC"'; ctx.textAlign='center';
-  ctx.fillText('拉线位移计',sx+sw/2,sy-14);
-  ctx.restore();
-}
-
-// Step 3: Wire + anchor on right wall
-function drawWireAndAnchor(cx,by){
-  ctx.save();
-  var sx=cx-200+30+3+50-8, sy=by-55+15; // spool position
-  var ax=cx+180-35+4, ay=by-60+10; // anchor point on right wall
-
-  // PE tube (outer protection)
-  ctx.strokeStyle='rgba(156,163,175,0.25)'; ctx.lineWidth=8; ctx.lineCap='round';
-  ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(ax,ay); ctx.stroke();
-
-  // Steel wire cable
-  ctx.strokeStyle='#f59e0b'; ctx.lineWidth=2.5; ctx.lineCap='round';
-  ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(ax,ay); ctx.stroke();
-  // wire highlight
-  ctx.strokeStyle='rgba(250,204,21,0.2)'; ctx.lineWidth=5;
-  ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(ax,ay); ctx.stroke();
-
-  // Anchor hook on right wall
-  ctx.fillStyle='#9ca3af';
-  ctx.beginPath(); ctx.arc(ax,ay,5,0,Math.PI*2); ctx.fill();
-  ctx.strokeStyle='#6b7280'; ctx.lineWidth=1.5; ctx.stroke();
-  // hook shape
-  ctx.strokeStyle='#9ca3af'; ctx.lineWidth=2;
-  ctx.beginPath(); ctx.moveTo(ax,ay+5); ctx.quadraticCurveTo(ax+8,ay+15,ax+3,ay+20); ctx.stroke();
-  // expansion bolt
-  ctx.fillStyle='#d97706'; ctx.beginPath(); ctx.arc(ax,ay,2.5,0,Math.PI*2); ctx.fill();
-
-  // Tautness indicator
-  var t=Date.now()/1000;
-  ctx.fillStyle='rgba(245,158,11,0.5)'; ctx.font='8px "Noto Sans SC"'; ctx.textAlign='center';
-  ctx.fillText('拉绳预紧',cx-10,(sy+ay)/2-10);
-  // angle indicator
-  ctx.strokeStyle='rgba(245,158,11,0.2)'; ctx.lineWidth=1; ctx.setLineDash([3,3]);
-  ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(sx+80,sy); ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.fillStyle='rgba(245,158,11,0.6)'; ctx.font='8px sans-serif'; ctx.textAlign='left';
-  ctx.fillText('α≤10°',sx+30,sy-5);
-
-  // connector dots
-  ctx.fillStyle='#f59e0b'; ctx.beginPath(); ctx.arc(sx,sy,4,0,Math.PI*2); ctx.fill();
-  ctx.fillStyle='#9ca3af'; ctx.beginPath(); ctx.arc(ax,ay,3,0,Math.PI*2); ctx.fill();
-  ctx.restore();
-}
-
-// Step 4: Battery + wireless module + PE tube
-function drawBatteryModule(cx,by){
-  ctx.save();
-  var sx=cx-200+30+3, sy=by-55;
-
-  // Battery pack (below sensor)
-  var bx=sx+5, bby=sy+35, bw=40, bh=22;
-  ctx.fillStyle='rgba(0,0,0,0.2)'; rr(ctx,bx+2,bby+2,bw,bh,3); ctx.fill();
-  var bg=ctx.createLinearGradient(bx,bby,bx+bw,bby+bh);bg.addColorStop(0,'#374151');bg.addColorStop(1,'#1f2937');
-  ctx.fillStyle=bg; rr(ctx,bx,bby,bw,bh,3); ctx.fill();
-  ctx.strokeStyle='#22c55e'; ctx.lineWidth=1; rr(ctx,bx,bby,bw,bh,3); ctx.stroke();
-  // battery icon
-  ctx.fillStyle='#22c55e'; ctx.font='bold 7px sans-serif'; ctx.textAlign='center';
-  ctx.fillText('🔋 Li-Ion',bx+bw/2,bby+14);
-  // charge indicator
-  var t=Date.now()/1000;
-  var chargeBars=4;
-  for(var i=0;i<chargeBars;i++){
-    var barH=3+i*1.5;
-    ctx.fillStyle=i<3?'#22c55e':'rgba(34,197,94,0.3)';
-    ctx.fillRect(bx+bw-12,bby+bh-5-barH-i*5,3,barH);
+  // 导槽线
+  for (const a of [0, Math.PI]) {
+    const g = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(Math.cos(a)*R, 0, Math.sin(a)*R),
+      new THREE.Vector3(Math.cos(a)*R, -H, Math.sin(a)*R)
+    ]);
+    const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0x2563eb, opacity: 0.5, transparent: true }));
+    l.position.set(0, 0, 2);
+    groups.inclinometerPipe.add(l);
   }
-  // label
-  ctx.fillStyle='rgba(34,197,94,0.7)'; ctx.font='8px "Noto Sans SC"'; ctx.textAlign='center';
-  ctx.fillText('锂电池（1~3年）',bx+bw/2,bby+bh+12);
 
-  // Wireless module (LoRa/4G) - above sensor
-  var mx=sx+15, my=sy-30, mw=30, mh=20;
-  ctx.fillStyle='rgba(0,0,0,0.2)'; rr(ctx,mx+2,my+2,mw,mh,3); ctx.fill();
-  ctx.fillStyle='#1e3a5f'; rr(ctx,mx,my,mw,mh,3); ctx.fill();
-  ctx.strokeStyle='#0ea5e9'; ctx.lineWidth=1; rr(ctx,mx,my,mw,mh,3); ctx.stroke();
-  // antenna on module
-  ctx.fillStyle='#e5e7eb'; ctx.fillRect(mx+mw/2-1,my-15,2,15);
-  ctx.fillStyle='#f9fafb'; ctx.beginPath(); ctx.moveTo(mx+mw/2,my-18); ctx.lineTo(mx+mw/2-4,my-12); ctx.lineTo(mx+mw/2+4,my-12); ctx.closePath(); ctx.fill();
-  // signal waves
-  ctx.strokeStyle='rgba(14,165,233,0.3)'; ctx.lineWidth=1;
-  for(var j=0;j<2;j++){
-    ctx.beginPath(); ctx.arc(mx+mw/2,my-15,6+j*5,Math.PI*1.2,Math.PI*1.8); ctx.stroke();
+  // 管节接头
+  for (let d = 2; d <= 10; d += 2) {
+    const jGeo = new THREE.TorusGeometry(R + 0.02, 0.025, 8, 16);
+    const jMat = new THREE.MeshStandardMaterial({ color: 0x90a0b0, roughness: 0.4, metalness: 0.3 });
+    const j = new THREE.Mesh(jGeo, jMat);
+    j.position.set(0, -d, 2);
+    j.rotation.x = Math.PI / 2;
+    groups.inclinometerPipe.add(j);
   }
-  ctx.fillStyle='#0ea5e9'; ctx.font='bold 7px sans-serif'; ctx.textAlign='center';
-  ctx.fillText('4G/LoRa',mx+mw/2,my+13);
 
-  // PE tube label along the cable
-  ctx.fillStyle='rgba(156,163,175,0.4)'; ctx.font='8px "Noto Sans SC"'; ctx.textAlign='center';
-  ctx.fillText('PE穿线管保护',cx-10,by-30);
-  ctx.restore();
+  const lb = makeTextSprite('测斜管 (PVC)', { fontSize: 26, color: '#2563eb' });
+  lb.position.set(1.2, -1, 3.2); lb.scale.set(2.8, 0.7, 1);
+  groups.inclinometerPipe.add(lb);
+
+  scene.add(groups.inclinometerPipe);
 }
 
-// Step 5: Waterproof seal
-function drawSeal(cx,by){
-  ctx.save();
-  var sx=cx-200+30+3, sy=by-55;
-  // Sealant on wire outlet
-  ctx.fillStyle='rgba(59,130,246,0.4)';
-  ctx.beginPath(); ctx.arc(sx+5,sy-3,6,0,Math.PI*2); ctx.fill();
-  ctx.fillStyle='rgba(59,130,246,0.7)'; ctx.font='7px sans-serif'; ctx.textAlign='left';
-  ctx.fillText('密封胶',sx+12,sy-1);
+// ============================================================
+// 钻头（动画用）— 钻机固定地面，钻头逐根延伸下降
+// ============================================================
+function buildDrillBit() {
+  const g = new THREE.Group();
 
-  // Waterproof tape marks along cable
-  ctx.strokeStyle='rgba(59,130,246,0.5)'; ctx.lineWidth=6;
-  var mid_x=cx-10,mid_y=(by-40+by-50)/2;
-  ctx.beginPath();ctx.moveTo(mid_x-5,mid_y-3);ctx.lineTo(mid_x+5,mid_y+3);ctx.stroke();
-  ctx.fillStyle='rgba(59,130,246,0.5)'; ctx.font='7px "Noto Sans SC"'; ctx.textAlign='center';
-  ctx.fillText('防水胶带',mid_x,mid_y-8);
+  // === 钻机底座 ===
+  const baseGeo = new THREE.BoxGeometry(1.2, 0.3, 0.8);
+  const baseMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.5, metalness: 0.3 });
+  const base = new THREE.Mesh(baseGeo, baseMat);
+  base.position.y = 0.15;
+  g.add(base);
 
-  // Rain cover (dome shape above sensor)
-  var rcx=sx+25, rcy=sy-45;
-  ctx.fillStyle='rgba(148,163,184,0.15)';
-  ctx.beginPath(); ctx.arc(rcx,rcy,25,Math.PI,0); ctx.fill();
-  ctx.strokeStyle='rgba(148,163,184,0.4)'; ctx.lineWidth=1.5;
-  ctx.beginPath(); ctx.arc(rcx,rcy,25,Math.PI,0); ctx.stroke();
-  // support
-  ctx.fillStyle='#6b7280'; ctx.fillRect(rcx-2,rcy,4,10);
-  ctx.fillStyle='rgba(148,163,184,0.5)'; ctx.font='8px "Noto Sans SC"'; ctx.textAlign='center';
-  ctx.fillText('防雨罩',rcx,rcy-8);
+  // 钻机立柱
+  const mastGeo = new THREE.BoxGeometry(0.15, 3, 0.15);
+  const mastMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.4, metalness: 0.5 });
+  const mast = new THREE.Mesh(mastGeo, mastMat);
+  mast.position.set(-0.4, 1.65, 0);
+  g.add(mast);
 
-  // waterproof seal box around connectors
-  var sbx=sx-5, sby=sy+30, sbw=30, sbh=15;
-  ctx.fillStyle='rgba(59,130,246,0.1)'; rr(ctx,sbx,sby,sbw,sbh,2); ctx.fill();
-  ctx.strokeStyle='rgba(59,130,246,0.5)'; ctx.lineWidth=1; rr(ctx,sbx,sby,sbw,sbh,2); ctx.stroke();
-  ctx.fillStyle='rgba(59,130,246,0.6)'; ctx.font='6px "Noto Sans SC"'; ctx.textAlign='center';
-  ctx.fillText('防水盒',sbx+sbw/2,sby+10);
+  // 钻机顶梁
+  const topGeo = new THREE.BoxGeometry(0.8, 0.12, 0.2);
+  const topMat = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.4, metalness: 0.5 });
+  const topBar = new THREE.Mesh(topGeo, topMat);
+  topBar.position.set(-0.1, 3.15, 0);
+  g.add(topBar);
 
-  ctx.fillStyle='rgba(59,130,246,0.5)'; ctx.font='bold 9px "Noto Sans SC"'; ctx.textAlign='left';
-  ctx.fillText('✓ 防水密封完成',sx+50,sy-40);
-  ctx.restore();
+  // 动力头（旋转部分）
+  const headGeo = new THREE.CylinderGeometry(0.2, 0.2, 0.5, 12);
+  const headMat = new THREE.MeshStandardMaterial({ color: 0x374151, roughness: 0.3, metalness: 0.7 });
+  const head = new THREE.Mesh(headGeo, headMat);
+  head.name = 'drillHead';
+  head.position.set(0, 2.5, 0);
+  g.add(head);
+
+  // === 动态钻杆组（会根据钻入深度变长） ===
+  // 初始只有一根短杆，动画中逐根接长
+  const rodGroup = new THREE.Group();
+  rodGroup.name = 'rodGroup';
+
+  // 第一根钻杆（初始可见）
+  const rod1Geo = new THREE.CylinderGeometry(0.05, 0.05, 2, 8);
+  const rod1Mat = new THREE.MeshStandardMaterial({ color: 0x708090, roughness: 0.3, metalness: 0.7 });
+  const rod1 = new THREE.Mesh(rod1Geo, rod1Mat);
+  rod1.name = 'rodSeg0';
+  rod1.position.y = 1.2; // 动力头下方
+  rodGroup.add(rod1);
+
+  // 钻头锥体
+  const bitGeo = new THREE.ConeGeometry(0.18, 0.6, 8);
+  const bitMat = new THREE.MeshStandardMaterial({ color: 0x4a5568, roughness: 0.2, metalness: 0.8 });
+  const bit = new THREE.Mesh(bitGeo, bitMat);
+  bit.name = 'drillBitTip';
+  bit.position.y = -0.1;
+  bit.rotation.x = Math.PI;
+  rodGroup.add(bit);
+
+  // 钻头螺旋叶片（x3）
+  for (let i = 0; i < 3; i++) {
+    const bladeGeo = new THREE.TorusGeometry(0.15, 0.02, 6, 16, Math.PI * 0.7);
+    const bladeMat = new THREE.MeshStandardMaterial({ color: 0x5a6a7a, roughness: 0.2, metalness: 0.7 });
+    const blade = new THREE.Mesh(bladeGeo, bladeMat);
+    blade.name = `blade${i}`;
+    blade.position.y = -0.1;
+    blade.rotation.z = (i / 3) * Math.PI * 2;
+    rodGroup.add(blade);
+  }
+
+  // 接头标记（每根新钻杆的接头）
+  const jointGeo = new THREE.CylinderGeometry(0.08, 0.08, 0.1, 8);
+  const jointMat = new THREE.MeshStandardMaterial({ color: 0x555566, roughness: 0.3, metalness: 0.6 });
+
+  // 预创建多根钻杆段（初始隐藏，动画中逐根显示并移位）
+  const rodLen = 2; // 每根钻杆长度 2m
+  for (let i = 1; i <= 6; i++) {
+    const seg = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.05, 0.05, rodLen, 8),
+      rod1Mat.clone()
+    );
+    seg.name = `rodSeg${i}`;
+    seg.visible = false;
+    rodGroup.add(seg);
+
+    // 接头
+    const jt = new THREE.Mesh(jointGeo.clone(), jointMat.clone());
+    jt.name = `joint${i}`;
+    jt.visible = false;
+    rodGroup.add(jt);
+  }
+
+  g.add(rodGroup);
+
+  // === 泥浆飞溅粒子容器 ===
+  const splashes = new THREE.Group();
+  splashes.name = 'splashes';
+  g.add(splashes);
+
+  g.visible = false;
+  g.position.set(0, 0, 2); // 钻机固定在地面上
+  scene.add(g);
+  animObjects.drillBit = g;
+
+  animObjects.dirtParticles = [];
 }
 
-// Step 6: Calibration (zero point)
-function drawCalibration(cx,by){
-  ctx.save();
-  var sx=cx-200+30+3+50, sy=by-55+15;
-  var t=Date.now()/1000;
+// ============================================================
+// 传感器
+// ============================================================
+function buildSensors() {
+  groups.sensors = new THREE.Group();
+  groups.sensors.visible = false;
+  const depths = [-1.5, -3.5, -5.5, -7.5, -9.5, -11];
+  const colors = [0x059669, 0x0891b2, 0x2563eb, 0x7c3aed, 0xc026d3, 0xea580c];
 
-  // Calibration UI - floating panel near sensor
-  var px=sx-60, py=by-160, pw=130, ph=70;
-  ctx.fillStyle='rgba(0,0,0,0.5)'; rr(ctx,px+3,py+3,pw,ph,6); ctx.fill();
-  ctx.fillStyle='#0a0f1e'; rr(ctx,px,py,pw,ph,6); ctx.fill();
-  ctx.strokeStyle='#f59e0b'; ctx.lineWidth=1; rr(ctx,px,py,pw,ph,6); ctx.stroke();
-  // header
-  ctx.fillStyle='rgba(245,158,11,0.15)'; rr(ctx,px,py,pw,16,6); ctx.fill();
-  ctx.fillStyle='#f59e0b'; ctx.font='bold 8px "Noto Sans SC"'; ctx.textAlign='left';
-  ctx.fillText('零点校准',px+8,py+12);
-  // data
-  ctx.font='8px monospace'; ctx.textAlign='left';
-  ctx.fillStyle='#22c55e';
-  ctx.fillText('初始值: 0.000 mm',px+8,py+30);
-  ctx.fillText('状态: 静置中...',px+8,py+42);
-  if(Math.sin(t*1.5)>0){ctx.fillStyle='#22c55e';ctx.fillText('✓ 已置零',px+8,py+56);}else{ctx.fillStyle='#f59e0b';ctx.fillText('⏳ 校准中...',px+8,py+56);}
-  // progress bar
-  ctx.fillStyle='rgba(245,158,11,0.2)'; rr(ctx,px+8,py+60,pw-16,4,2); ctx.fill();
-  ctx.fillStyle='#f59e0b'; rr(ctx,px+8,py+60,Math.min((pw-16)*(0.5+Math.sin(t)*0.5),pw-16),4,2); ctx.fill();
+  depths.forEach((d, i) => {
+    const sg = new THREE.Group();
+    const bGeo = new THREE.CylinderGeometry(0.08, 0.08, 0.4, 12);
+    const bMat = new THREE.MeshStandardMaterial({ color: colors[i], roughness: 0.3, metalness: 0.4, emissive: colors[i], emissiveIntensity: 0.2 });
+    sg.add(new THREE.Mesh(bGeo, bMat));
 
-  // connection line
-  ctx.strokeStyle='rgba(245,158,11,0.3)'; ctx.lineWidth=1; ctx.setLineDash([3,3]);
-  ctx.beginPath(); ctx.moveTo(px+pw,py+ph/2); ctx.lineTo(sx,sy); ctx.stroke(); ctx.setLineDash([]);
+    const wGeo = new THREE.TorusGeometry(0.05, 0.015, 8, 12);
+    const wMat = new THREE.MeshStandardMaterial({ color: 0x333, roughness: 0.4, metalness: 0.6 });
+    [-1, 1].forEach(s => {
+      const w = new THREE.Mesh(wGeo, wMat);
+      w.position.set(s * 0.1, 0, 0);
+      w.rotation.y = Math.PI / 2;
+      sg.add(w);
+    });
 
-  // test pull indicator
-  ctx.fillStyle='rgba(245,158,11,0.6)'; ctx.font='8px "Noto Sans SC"'; ctx.textAlign='center';
-  ctx.fillText('测试拉绳 → 数据变化正常',cx-10,by-75);
-  ctx.restore();
+    const cGeo = new THREE.BoxGeometry(0.3, 0.06, 0.06);
+    const cMat = new THREE.MeshStandardMaterial({ color: 0x505060, roughness: 0.5, metalness: 0.4 });
+    const clamp = new THREE.Mesh(cGeo, cMat);
+    clamp.position.y = 0.2;
+    sg.add(clamp);
+
+    const lb = makeTextSprite(`${Math.abs(d).toFixed(1)}m`, { fontSize: 22, color: '#1e293b' });
+    lb.position.set(0.6, 0, 0); lb.scale.set(1.2, 0.35, 1);
+    sg.add(lb);
+
+    sg.position.set(0, d, 2);
+    sg.name = `sensor_${i}`;
+    groups.sensors.add(sg);
+  });
+
+  const xLb = makeTextSprite('X轴→ 基坑外侧', { fontSize: 24, color: '#dc2626' });
+  xLb.position.set(0.5, -1, 2.5); xLb.scale.set(2.8, 0.7, 1);
+  groups.sensors.add(xLb);
+
+  scene.add(groups.sensors);
 }
 
-// Step 7: Parameter settings display
-function drawParamDisplay(cx,by){
-  ctx.save();
-  var t=Date.now()/1000;
-  // Terminal screen
-  var tx=cx-90, ty=by-300, tw=180, th=110;
-  ctx.fillStyle='rgba(0,0,0,0.5)'; rr(ctx,tx+3,ty+3,tw,th,6); ctx.fill();
-  ctx.fillStyle='#0a0f1e'; rr(ctx,tx,ty,tw,th,6); ctx.fill();
-  ctx.strokeStyle='#0ea5e9'; ctx.lineWidth=1; rr(ctx,tx,ty,tw,th,6); ctx.stroke();
-  // header
-  ctx.fillStyle='rgba(14,165,233,0.15)'; rr(ctx,tx,ty,tw,16,6); ctx.fill();
-  ctx.fillStyle='#0ea5e9'; ctx.font='bold 8px monospace'; ctx.textAlign='left';
-  ctx.fillText('Displacement Monitor v1.0',tx+8,ty+12);
-  // params
-  var lines=[
-    {text:'采集频率: 10 min/次', color:'#00d4aa'},
-    {text:'休眠模式: 已开启', color:'#22c55e'},
-    {text:'电池预估: 2.5 年', color:'#f59e0b'},
-    {text:'报警阈值: 5.0 mm', color:'#ef4444'},
-    {text:'位移: '+((Math.sin(t*0.5)*0.3).toFixed(3))+' mm', color:'#00d4aa'},
+// ============================================================
+// 线缆 — 单根信号线缆
+// ============================================================
+function buildCables() {
+  groups.cables = new THREE.Group();
+  groups.cables.visible = false;
+
+  // 单根信号线缆：从管底沿管壁引出至管口，再水平延伸
+  const cableColor = 0x555566;
+
+  // 垂直段（管内，沿 X+0.18 贴壁）
+  const vPts = [];
+  for (let y = -11; y <= 0.3; y += 0.3) vPts.push(new THREE.Vector3(0.18, y, 2));
+  const vCurve = new THREE.CatmullRomCurve3(vPts);
+  const vGeo = new THREE.TubeGeometry(vCurve, 40, 0.025, 8, false);
+  const vMat = new THREE.MeshStandardMaterial({ color: cableColor, roughness: 0.4, metalness: 0.3 });
+  groups.cables.add(new THREE.Mesh(vGeo, vMat));
+
+  // 水平段 — 拆为箱外段 + 箱内穿透段（保证穿透可见）
+  // 数据箱中心 x=1.2，半宽 0.4，左侧面 x=0.8，右侧面 x=1.6
+  const hMat = new THREE.MeshStandardMaterial({ color: cableColor, roughness: 0.4, metalness: 0.3 });
+
+  // 箱外段：管口 → 箱体左侧面
+  const hOutPts = [
+    new THREE.Vector3(0.18, 0.4, 2),
+    new THREE.Vector3(0.35, 0.43, 2.1),
+    new THREE.Vector3(0.55, 0.4, 2.3),
+    new THREE.Vector3(0.7, 0.35, 2.6),
+    new THREE.Vector3(0.8, 0.3, 3.0)
   ];
-  ctx.font='8px monospace'; ctx.textAlign='left';
-  lines.forEach(function(l,i){
-    ctx.fillStyle=l.color; ctx.fillText(l.text,tx+8,ty+28+i*14);
+  const hOutCurve = new THREE.CatmullRomCurve3(hOutPts);
+  const hOutGeo = new THREE.TubeGeometry(hOutCurve, 20, 0.03, 8, false);
+  groups.cables.add(new THREE.Mesh(hOutGeo, hMat));
+
+  // 箱内穿透段：左侧面 → 穿过箱体 → 右侧面穿出（强制置顶渲染）
+  const hInPts = [
+    new THREE.Vector3(0.75, 0.3, 3.0),
+    new THREE.Vector3(1.2, 0.3, 3.0),
+    new THREE.Vector3(1.65, 0.3, 3.0)
+  ];
+  const hInCurve = new THREE.CatmullRomCurve3(hInPts);
+  const hInGeo = new THREE.TubeGeometry(hInCurve, 16, 0.035, 8, false);
+  const hInMesh = new THREE.Mesh(hInGeo, hMat.clone());
+  hInMesh.renderOrder = 1;
+  hInMesh.material.depthTest = false;
+  hInMesh.material.transparent = true;
+  hInMesh.material.opacity = 0.9;
+  groups.cables.add(hInMesh);
+
+  // 线缆标签
+  const lb1 = makeTextSprite('信号线缆', { fontSize: 22, color: '#334155' });
+  lb1.position.set(0.8, 1.0, 2.3); lb1.scale.set(2, 0.5, 1);
+  groups.cables.add(lb1);
+
+  const lb2 = makeTextSprite('管口防水密封', { fontSize: 22, color: '#d97706' });
+  lb2.position.set(0, 0.9, 2.6); lb2.scale.set(2.2, 0.55, 1);
+  groups.cables.add(lb2);
+
+  scene.add(groups.cables);
+}
+
+// ============================================================
+// 采集箱
+// ============================================================
+function buildDataBox() {
+  groups.dataBox = new THREE.Group();
+  groups.dataBox.visible = false; // 初始不显示，step4 才出现
+
+  const bGeo = new THREE.BoxGeometry(0.8, 0.6, 0.5);
+  const bMat = new THREE.MeshStandardMaterial({ color: 0x2d6a4f, roughness: 0.4, metalness: 0.3 });
+  const box = new THREE.Mesh(bGeo, bMat);
+  box.position.set(1.2, 0.3, 3); box.castShadow = true;
+  groups.dataBox.add(box);
+
+  const lGeo = new THREE.BoxGeometry(0.85, 0.05, 0.55);
+  const lMat = new THREE.MeshStandardMaterial({ color: 0x40916c, roughness: 0.3, metalness: 0.4 });
+  const lid = new THREE.Mesh(lGeo, lMat);
+  lid.position.set(1.2, 0.63, 3);
+  groups.dataBox.add(lid);
+
+  const aGeo = new THREE.CylinderGeometry(0.01, 0.01, 0.5, 6);
+  const aMat = new THREE.MeshStandardMaterial({ color: 0x333, roughness: 0.3, metalness: 0.7 });
+  const ant = new THREE.Mesh(aGeo, aMat);
+  ant.position.set(1.5, 0.9, 3);
+  groups.dataBox.add(ant);
+
+  const tGeo = new THREE.SphereGeometry(0.03, 8, 8);
+  const tMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 0.5 });
+  const tip = new THREE.Mesh(tGeo, tMat);
+  tip.position.set(2.5, 1.17, 3);
+  groups.dataBox.add(tip);
+
+  const pGeo = new THREE.CylinderGeometry(0.03, 0.03, 1.2, 6);
+  const pMat = new THREE.MeshStandardMaterial({ color: 0x666, roughness: 0.4, metalness: 0.5 });
+  const pole = new THREE.Mesh(pGeo, pMat);
+  pole.position.set(1.8, 0.9, 3.2);
+  groups.dataBox.add(pole);
+
+  const sGeo = new THREE.BoxGeometry(1.0, 0.04, 0.7);
+  const sMat = new THREE.MeshStandardMaterial({ color: 0x1e3a5f, roughness: 0.2, metalness: 0.6 });
+  const panel = new THREE.Mesh(sGeo, sMat);
+  panel.position.set(1.8, 1.55, 3.2);
+  panel.rotation.z = 0.3;
+  panel.castShadow = true;
+  groups.dataBox.add(panel);
+
+  // 网格
+  for (let x = -0.4; x <= 0.4; x += 0.2) {
+    for (let z = -0.25; z <= 0.25; z += 0.175) {
+      const cGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(0.19, 0.005, 0.17));
+      const cMat = new THREE.LineBasicMaterial({ color: 0x3b82f6, opacity: 0.4, transparent: true });
+      const c = new THREE.LineSegments(cGeo, cMat);
+      c.position.set(1.8 + x, 1.55, 3.2 + z);
+      c.rotation.z = 0.3;
+      groups.dataBox.add(c);
+    }
+  }
+
+  const lb1 = makeTextSprite('采集箱', { fontSize: 24, color: '#059669' });
+  lb1.position.set(1.2, 1.1, 3.6); lb1.scale.set(1.6, 0.4, 1);
+  groups.dataBox.add(lb1);
+
+  const lb2 = makeTextSprite('太阳能板', { fontSize: 22, color: '#1e3a5f' });
+  lb2.position.set(2.6, 1.8, 3.2); lb2.scale.set(1.6, 0.4, 1);
+  groups.dataBox.add(lb2);
+
+  scene.add(groups.dataBox);
+}
+
+// ============================================================
+// 位移曲线
+// ============================================================
+function buildDisplacementCurve() {
+  groups.displacementCurve = new THREE.Group();
+  groups.displacementCurve.visible = false;
+
+  // 位移曲线放在管壁外侧（X+方向），Z=2（管子中心面）
+  const curveZ = 2;
+  const pts = [];
+  for (let d = 0; d <= 12; d += 0.5) {
+    const disp = 15 * Math.exp(-d * 0.25) + 3 * Math.sin(d * 0.8) * Math.exp(-d * 0.15);
+    pts.push(new THREE.Vector3(disp * 0.1, -d, curveZ));
+  }
+  const curve = new THREE.CatmullRomCurve3(pts);
+  const tGeo = new THREE.TubeGeometry(curve, 40, 0.03, 8, false);
+  const tMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, emissive: 0xdc2626, emissiveIntensity: 0.3, roughness: 0.3, metalness: 0.4 });
+  groups.displacementCurve.add(new THREE.Mesh(tGeo, tMat));
+
+  const lb = makeTextSprite('深层水平位移曲线', { fontSize: 24, color: '#dc2626' });
+  lb.position.set(2.2, 0.5, curveZ); lb.scale.set(2.5, 0.625, 1);
+  groups.displacementCurve.add(lb);
+
+  [0, 3, 6, 9, 12].forEach(d => {
+    const disp = 15 * Math.exp(-d * 0.25) + 3 * Math.sin(d * 0.8) * Math.exp(-d * 0.15);
+    const dGeo = new THREE.SphereGeometry(0.06, 8, 8);
+    const dMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 0.4 });
+    const dot = new THREE.Mesh(dGeo, dMat);
+    dot.position.set(disp * 0.1, -d, curveZ);
+    groups.displacementCurve.add(dot);
+
+    const vl = makeTextSprite(`${disp.toFixed(1)}mm`, { fontSize: 18, color: '#dc2626' });
+    vl.position.set(disp * 0.1 + 0.5, -d, curveZ);
+    vl.scale.set(1.2, 0.3, 1);
+    groups.displacementCurve.add(vl);
   });
-  // blink cursor
-  if(Math.sin(t*3)>0){ctx.fillStyle='#00d4aa';ctx.fillRect(tx+tw-14,ty+th-10,6,8);}
 
-  // connection lines
-  ctx.strokeStyle='rgba(14,165,233,0.15)'; ctx.lineWidth=1; ctx.setLineDash([3,4]);
-  ctx.beginPath();ctx.moveTo(tx+tw/2,ty+th);ctx.lineTo(cx-200+30+25,by-85);ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.restore();
+  scene.add(groups.displacementCurve);
 }
 
-// Step 8: Protection cover
-function drawProtection(cx,by){
-  ctx.save();
-  // Protection around sensor area
-  var px=cx-200+25, py=by-170, pw=120, ph=140;
-  // dashed outline
-  ctx.fillStyle='rgba(0,212,170,0.03)'; ctx.strokeStyle='rgba(0,212,170,0.3)'; ctx.lineWidth=1.5; ctx.setLineDash([5,4]);
-  rr(ctx,px,py,pw,ph,8); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
-  // shield icon
-  ctx.fillStyle='rgba(0,212,170,0.15)'; ctx.beginPath(); ctx.arc(px+pw/2,py+15,12,0,Math.PI*2); ctx.fill();
-  ctx.fillStyle='rgba(0,212,170,0.7)'; ctx.font='12px sans-serif'; ctx.textAlign='center';
-  ctx.fillText('🛡️',px+pw/2,py+20);
-  // warnings
-  ctx.fillStyle='rgba(245,158,11,0.6)'; ctx.font='8px "Noto Sans SC"'; ctx.textAlign='center';
-  ctx.fillText('拉绳防打结·防弯折',px+pw/2,py+40);
-  ctx.fillText('防水·防泥沙磨损',px+pw/2,py+52);
-  ctx.fillText('防异物卡住',px+pw/2,py+64);
-
-  // Warning stripes on cable path
-  ctx.strokeStyle='rgba(245,158,11,0.25)'; ctx.lineWidth=1; ctx.setLineDash([3,4]);
-  ctx.beginPath();ctx.moveTo(cx-200+90,by-40);ctx.lineTo(cx+180-30,by-50);ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.fillStyle='rgba(245,158,11,0.4)'; ctx.font='7px "Noto Sans SC"'; ctx.textAlign='center';
-  ctx.fillText('⚠ 拉线全程直线·无弯折·无拖地',cx-10,by-55);
-  ctx.restore();
+// ============================================================
+// 网格
+// ============================================================
+function buildGrid() {
+  scene.add(new THREE.GridHelper(30, 30, 0xb0c4de, 0xdce3ea));
 }
 
-// Step 9: Inspection checklist
-function drawInspection(cx,by){
-  ctx.save();
-  var t=Date.now()/1000;
-  // Checklist panel
-  var ix=cx-80, iy=by-290, iw=160, ih=85;
-  ctx.fillStyle='rgba(0,0,0,0.4)'; rr(ctx,ix+2,iy+2,iw,ih,6); ctx.fill();
-  ctx.fillStyle='rgba(22,33,62,0.95)'; rr(ctx,ix,iy,iw,ih,6); ctx.fill();
-  ctx.strokeStyle='#00d4aa'; ctx.lineWidth=1; rr(ctx,ix,iy,iw,ih,6); ctx.stroke();
-  // header
-  ctx.fillStyle='rgba(0,212,170,0.15)'; rr(ctx,ix,iy,iw,16,6); ctx.fill();
-  ctx.fillStyle='#00d4aa'; ctx.font='bold 9px "Noto Sans SC"'; ctx.textAlign='left';
-  ctx.fillText('📋 安装检查清单',ix+8,iy+12);
-  // check items
-  var checks=['接线牢固无松动','拉绳伸缩顺畅','电池盖扣紧','无线信号正常','PE管完整无破损'];
-  ctx.font='9px "Noto Sans SC"'; ctx.textAlign='left';
-  checks.forEach(function(ch,i){
-    ctx.fillStyle='#22c55e'; ctx.fillText('✓',ix+10,iy+28+i*12);
-    ctx.fillStyle='rgba(255,255,255,0.7)'; ctx.fillText(ch,ix+24,iy+28+i*12);
-  });
-  // connection line
-  ctx.strokeStyle='rgba(0,212,170,0.15)'; ctx.lineWidth=1; ctx.setLineDash([3,4]);
-  ctx.beginPath();ctx.moveTo(ix+iw/2,iy+ih);ctx.lineTo(cx-10,by-170);ctx.stroke();ctx.setLineDash([]);
-  ctx.restore();
+// ============================================================
+// 文字精灵
+// ============================================================
+function makeTextSprite(text, opts = {}) {
+  const { fontSize = 24, color = '#1e293b' } = opts;
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = 512; canvas.height = 128;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.font = `bold ${fontSize}px "Microsoft YaHei", sans-serif`;
+  ctx.fillStyle = color;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+  const tex = new THREE.CanvasTexture(canvas);
+  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+  return new THREE.Sprite(mat);
 }
 
-// Step 10: Acceptance
-function drawAcceptance(cx,by){
-  ctx.save();
-  var t=Date.now()/1000;
-  // Green badge on sensor
-  ctx.fillStyle='rgba(34,197,94,0.15)'; ctx.beginPath(); ctx.arc(cx-170,by-130,18,0,Math.PI*2); ctx.fill();
-  ctx.strokeStyle='#22c55e'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(cx-170,by-130,18,0,Math.PI*2); ctx.stroke();
-  ctx.fillStyle='#22c55e'; ctx.font='bold 16px sans-serif'; ctx.textAlign='center';
-  ctx.fillText('✓',cx-170,by-125);
-  ctx.shadowColor='#22c55e'; ctx.shadowBlur=Math.sin(t*2)*5+5;
-  ctx.beginPath(); ctx.arc(cx-170,by-130,18,0,Math.PI*2); ctx.stroke(); ctx.shadowBlur=0;
-
-  // Acceptance banner
-  ctx.fillStyle='rgba(34,197,94,0.12)'; rr(ctx,cx-130,by-320,260,28,8); ctx.fill();
-  ctx.strokeStyle='rgba(34,197,94,0.4)'; ctx.lineWidth=1; rr(ctx,cx-130,by-320,260,28,8); ctx.stroke();
-  ctx.fillStyle='#22c55e'; ctx.font='bold 13px "Noto Sans SC"'; ctx.textAlign='center';
-  ctx.fillText('✅ 24h连续观测验收合格',cx,by-301);
-
-  // Stable data display
-  ctx.fillStyle='rgba(0,0,0,0.4)'; rr(ctx,cx-70,by-280,140,40,5); ctx.fill();
-  ctx.fillStyle='rgba(10,15,30,0.9)'; rr(ctx,cx-70,by-280,140,40,5); ctx.fill();
-  ctx.strokeStyle='rgba(34,197,94,0.4)'; ctx.lineWidth=1; rr(ctx,cx-70,by-280,140,40,5); ctx.stroke();
-  ctx.fillStyle='#22c55e'; ctx.font='8px monospace'; ctx.textAlign='center';
-  ctx.fillText('位移: '+(Math.sin(t*0.3)*0.02).toFixed(3)+' mm',cx,by-266);
-  ctx.fillStyle='rgba(34,197,94,0.6)'; ctx.fillText('数据稳定 · 无漂移',cx,by-254);
-  ctx.restore();
+// ============================================================
+// 步骤动画系统
+// ============================================================
+function stopAllAnimations() {
+  animObjects.drillBit.visible = false;
+  animObjects.fallingSand.forEach(p => scene.remove(p));
+  animObjects.fallingSand = [];
+  animObjects.dirtParticles.forEach(p => scene.remove(p));
+  animObjects.dirtParticles = [];
+  animObjects.calibrationRings.forEach(r => scene.remove(r));
+  animObjects.calibrationRings = [];
+  isAutoPlaying = false;
+  const btn = document.getElementById('play-btn');
+  btn.classList.remove('playing');
+  document.getElementById('play-icon').textContent = '▶';
+  document.getElementById('play-text').textContent = '播放动画';
 }
 
-function drawDropZone(){var zone=getDropZone();if(!zone)return;ctx.save();var t=Date.now()/1000;ctx.strokeStyle='rgba(0,212,170,0.6)';ctx.lineWidth=2;ctx.setLineDash([8,4]);ctx.lineDashOffset=-t*30;rr(ctx,zone.x,zone.y,zone.w,zone.h,8);ctx.stroke();ctx.fillStyle='rgba(0,212,170,0.05)';rr(ctx,zone.x,zone.y,zone.w,zone.h,8);ctx.fill();ctx.setLineDash([]);ctx.fillStyle='rgba(0,212,170,0.7)';ctx.font='11px "Noto Sans SC"';ctx.textAlign='center';ctx.fillText('放置此处',zone.x+zone.w/2,zone.y+zone.h/2+4);ctx.restore();}
+function startStepAnimation(view) {
+  stopAllAnimations();
 
-function drawStepInd(cw,ch){var step=STEPS[gameState.currentStep];if(!step)return;ctx.save();ctx.fillStyle='rgba(0,212,170,0.1)';rr(ctx,14,14,210,38,8);ctx.fill();ctx.strokeStyle='rgba(0,212,170,0.3)';ctx.lineWidth=1;rr(ctx,14,14,210,38,8);ctx.stroke();ctx.fillStyle='#00d4aa';ctx.font='bold 12px "Noto Sans SC"';ctx.textAlign='left';ctx.fillText(step.tool.emoji+' '+step.title,26,39);ctx.restore();}
+  switch(view) {
+    case 'step1a': animateStep1a(); break;
+    case 'step1b': animateStep1b(); break;
+    case 'step2': animateStep2(); break;
+    case 'step3': animateStep3(); break;
+    case 'step4': animateStep5(); break;
+  }
+}
 
-// ANIMATION
-function animate(){if(gameScreen.classList.contains('active')&&!gameState.completed){drawScene();}animFrame=requestAnimationFrame(animate);}
-function startAnimation(){if(animFrame)cancelAnimationFrame(animFrame);animate();}
-function stopAnimation(){if(animFrame){cancelAnimationFrame(animFrame);animFrame=null;}}
+// 步骤1a：钻机固定地面，钻头逐根延伸下降 → 到位后提钻退出
+function animateStep1a() {
+  const drill = animObjects.drillBit;
+  drill.visible = true;
+  drill.position.set(0, 0, 2); // 钻机固定在地面
 
-// END SCREEN
-function showEndScreen(){stopAnimation();var accuracy=gameState.totalAttempts>0?Math.round((gameState.correctAttempts/gameState.totalAttempts)*100):100;var stars=5;if(accuracy<90)stars=4;if(accuracy<75)stars=3;if(accuracy<60)stars=2;if(accuracy<40)stars=1;var grade='S',gradeColor='#fbbf24';if(accuracy<90||gameState.elapsedSeconds>300){grade='A';gradeColor='#00d4aa';}if(accuracy<75||gameState.elapsedSeconds>480){grade='B';gradeColor='#0ea5e9';}if(accuracy<60){grade='C';gradeColor='#f59e0b';}if(accuracy<40){grade='D';gradeColor='#ef4444';}document.getElementById('endScore').textContent=gameState.score;var m=String(Math.floor(gameState.elapsedSeconds/60)).padStart(2,'0');var s=String(gameState.elapsedSeconds%60).padStart(2,'0');document.getElementById('endTime').textContent=m+':'+s;document.getElementById('endAccuracy').textContent=accuracy+'%';document.getElementById('endStars').textContent='\u2b50'.repeat(stars)+'\u2606'.repeat(5-stars);var ge=document.getElementById('endGrade');ge.textContent=grade;ge.style.color=gradeColor;document.getElementById('endScreen').classList.add('show');document.getElementById('gameScreen').classList.add('behind-popup');document.getElementById('endScreenMinimized').style.display='none';}
+  const rodGroup = drill.getObjectByName('rodGroup');
+  const drillHead = drill.getObjectByName('drillHead');
+  const bitTip = rodGroup.getObjectByName('drillBitTip');
+  const blades = [0,1,2].map(i => rodGroup.getObjectByName(`blade${i}`));
 
-function minimizeEndScreen(){document.getElementById('endScreen').classList.remove('show');document.getElementById('endScreenMinimized').style.display='block';}
-function restoreEndScreen(){document.getElementById('endScreen').classList.add('show');document.getElementById('endScreenMinimized').style.display='none';}
-function closeEndScreen(){document.getElementById('endScreen').classList.remove('show');document.getElementById('endScreenMinimized').style.display='none';document.getElementById('gameScreen').classList.remove('behind-popup');restartGame();}
+  // 初始化：只显示第一根钻杆，其余隐藏
+  for (let i = 0; i <= 6; i++) {
+    const seg = rodGroup.getObjectByName(`rodSeg${i}`);
+    if (seg) { seg.visible = (i === 0); }
+    const jt = rodGroup.getObjectByName(`joint${i}`);
+    if (jt) jt.visible = false;
+  }
+
+  const rodLen = 2;      // 每根钻杆长度
+  const totalDepth = 12; // 目标深度
+  const headY = 2.25;    // 动力头底部 Y 坐标（世界坐标）
+  let currentDepth = 0;  // 当前钻入深度
+  let currentRodCount = 1; // 当前已使用的钻杆数
+
+  let phase = 'drilling'; // drilling -> retracting -> done
+  let timer = 0;
+
+  isAutoPlaying = true;
+  updatePlayBtn(true);
+
+  // 重置钻头位置（杆组整体偏移）
+  function updateRodPositions() {
+    // 钻杆组的世界 Y 偏移：动力头在 headY，第一根杆从 headY 向下
+    // 杆组内的 Y 坐标：第一根杆中心在 1.2（相对于 group）
+    // 钻头的世界 Y = drill.y + rodGroup 的局部偏移
+    // 我们通过移动 rodGroup 的 Y 来控制钻入深度
+    const groupOffset = headY - rodLen / 2; // 第一根杆顶部对齐动力头底部
+    // 需要让整组下移 currentDepth
+    // 但是我们要保持动力头不跟着下（因为动力头在 drill 上，不在 rodGroup 上）
+    // rodGroup 内部坐标：第一根杆中心在 y=1.2，即杆顶部在 y=1.2+1=2.2，杆底在 y=1.2-1=0.2
+    // 钻头在 y=-0.1，即杆底下方 0.3（0.2 - 0.3 = -0.1）
+    // 杆组整体需要下移，让钻头到达目标深度
+    // 目标：钻头世界 Y = -currentDepth
+    // 钻头世界 Y = drill.y + rodGroup.y + (-0.1)
+    // drill.y = 0，所以 rodGroup.y = -currentDepth + 0.1
+    rodGroup.position.y = -currentDepth + 0.1;
+
+    // 更新每根钻杆的可见性和位置
+    for (let i = 0; i <= 6; i++) {
+      const seg = rodGroup.getObjectByName(`rodSeg${i}`);
+      const jt = rodGroup.getObjectByName(`joint${i}`);
+      if (!seg) continue;
+
+      if (i < currentRodCount) {
+        seg.visible = true;
+        // 每根杆的位置：第 i 根，中心 Y = (headY - rodLen/2) - i * rodLen
+        // 但在 rodGroup 局部坐标中，基准是初始位置
+        seg.position.y = 1.2 - i * rodLen;
+        seg.position.x = 0;
+
+        if (i > 0 && jt) {
+          jt.visible = true;
+          jt.position.y = 1.2 - i * rodLen + rodLen / 2 + 0.05;
+        }
+      } else {
+        seg.visible = false;
+        if (jt) jt.visible = false;
+      }
+    }
+  }
+
+  updateRodPositions();
+
+  function spawnDirtParticle() {
+    const sGeo = new THREE.SphereGeometry(0.04 + Math.random() * 0.04, 5, 5);
+    const colors = [0xB89B6B, 0xC4AD7E, 0xA89070, 0x8B7355, 0x997755];
+    const sMat = new THREE.MeshStandardMaterial({
+      color: colors[Math.floor(Math.random() * colors.length)],
+      roughness: 0.9, metalness: 0
+    });
+    const s = new THREE.Mesh(sGeo, sMat);
+    s.position.set(
+      (Math.random() - 0.5) * 0.6,
+      0.3 + Math.random() * 0.3,
+      2 + (Math.random() - 0.5) * 0.6
+    );
+    s.userData = {
+      vx: (Math.random() - 0.5) * 2,
+      vy: 1.5 + Math.random() * 2,
+      vz: (Math.random() - 0.5) * 2,
+      life: 0, maxLife: 0.6 + Math.random() * 0.5
+    };
+    scene.add(s);
+    animObjects.dirtParticles.push(s);
+  }
+
+  function spawnMudRing() {
+    const rGeo = new THREE.RingGeometry(0.1, 0.4 + Math.random() * 0.2, 16);
+    const rMat = new THREE.MeshStandardMaterial({
+      color: 0x8B7355, roughness: 0.9, transparent: true, opacity: 0.6, side: THREE.DoubleSide
+    });
+    const ring = new THREE.Mesh(rGeo, rMat);
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.set(0, 0.05, 2);
+    ring.userData = { life: 0, maxLife: 1.5 };
+    scene.add(ring);
+    animObjects.dirtParticles.push(ring);
+  }
+
+  function tick() {
+    if (!isAutoPlaying || currentView !== 'step1a') {
+      drill.visible = false;
+      animObjects.dirtParticles.forEach(p => scene.remove(p));
+      animObjects.dirtParticles = [];
+      return;
+    }
+    const dt = 0.016;
+    timer += dt;
+
+    if (phase === 'drilling') {
+      // 钻头匀速下降
+      currentDepth += dt * 2.5;
+
+      // 判断是否需要新接一根钻杆
+      const neededRods = Math.ceil(currentDepth / rodLen) + 1;
+      if (neededRods > currentRodCount && currentRodCount <= 6) {
+        currentRodCount = neededRods;
+      }
+
+      updateRodPositions();
+
+      // 动力头旋转
+      if (drillHead) drillHead.rotation.y += dt * 12;
+      // 钻头旋转
+      if (bitTip) bitTip.rotation.y += dt * 12;
+      blades.forEach(b => { if (b) b.rotation.y += dt * 12; });
+
+      // 泥土飞溅（地面处）
+      if (currentDepth > 0.5 && currentDepth < totalDepth) {
+        if (Math.random() < 0.3) spawnDirtParticle();
+      }
+      if (timer % 0.5 < dt) spawnMudRing();
+
+      if (currentDepth >= totalDepth) {
+        currentDepth = totalDepth;
+        updateRodPositions();
+        phase = 'retracting';
+        timer = 0;
+      }
+    } else if (phase === 'retracting') {
+      // 钻头匀速上升（缩回）
+      currentDepth -= dt * 6;
+      if (currentDepth < 0) currentDepth = 0;
+
+      // 减少可见钻杆数
+      const neededRods = Math.max(1, Math.ceil(currentDepth / rodLen) + 1);
+      if (neededRods < currentRodCount) {
+        currentRodCount = neededRods;
+      }
+
+      updateRodPositions();
+      if (drillHead) drillHead.rotation.y += dt * 6;
+
+      if (Math.random() < 0.08) spawnDirtParticle();
+
+      if (currentDepth <= 0) {
+        phase = 'done';
+        drill.visible = false;
+      }
+    }
+
+    // 更新粒子物理
+    animObjects.dirtParticles.forEach(p => {
+      if (!p.userData || !p.userData.vx) return;
+      p.userData.life += dt;
+      if (p.userData.life > p.userData.maxLife) { p.visible = false; return; }
+      p.position.x += p.userData.vx * dt;
+      p.position.y += p.userData.vy * dt;
+      p.position.z += p.userData.vz * dt;
+      p.userData.vy -= 9.8 * dt;
+      const fade = 1 - (p.userData.life / p.userData.maxLife);
+      p.scale.setScalar(fade);
+    });
+
+    if (phase !== 'done') animationTimeline = requestAnimationFrame(tick);
+  }
+  tick();
+}
+
+// 步骤1b：下放测斜管 → 管节连接 → 回填砂 → 管口保护
+function animateStep1b() {
+  animState.pipeY = 14;
+  animState.sandFill = 0;
+  groups.inclinometerPipe.visible = false;
+
+  let phase = 'pipeInsert'; // pipeInsert -> sandFill -> done
+  let timer = 0;
+
+  isAutoPlaying = true;
+  updatePlayBtn(true);
+
+  function tick() {
+    if (!isAutoPlaying || currentView !== 'step1b') {
+      if (animObjects.pipeTemp) { scene.remove(animObjects.pipeTemp); animObjects.pipeTemp = null; }
+      animObjects.fallingSand.forEach(p => scene.remove(p));
+      animObjects.fallingSand = [];
+      groups.inclinometerPipe.visible = true;
+      return;
+    }
+    const dt = 0.016;
+    timer += dt;
+
+    if (phase === 'pipeInsert') {
+      animState.pipeY -= dt * 3;
+      if (animObjects.pipeTemp) scene.remove(animObjects.pipeTemp);
+      const pipeLen = Math.max(0.1, 14 - animState.pipeY);
+      const pGeo = new THREE.CylinderGeometry(0.15, 0.15, pipeLen, 12, 1, true);
+      const pMat = new THREE.MeshStandardMaterial({
+        color: 0xe0e8f0, transparent: true, opacity: 0.5, side: THREE.DoubleSide
+      });
+      animObjects.pipeTemp = new THREE.Mesh(pGeo, pMat);
+      animObjects.pipeTemp.position.set(0, -pipeLen / 2, 2);
+      scene.add(animObjects.pipeTemp);
+
+      // 管节接头标记（每2m一个）
+      if (Math.random() < 0.05 && pipeLen > 1) {
+        const jGeo = new THREE.TorusGeometry(0.18, 0.02, 6, 12);
+        const jMat = new THREE.MeshStandardMaterial({ color: 0x90a0b0, roughness: 0.4, metalness: 0.3 });
+        const j = new THREE.Mesh(jGeo, jMat);
+        j.position.set(0, -pipeLen + 0.3, 2);
+        j.rotation.x = Math.PI / 2;
+        scene.add(j);
+        animObjects.fallingSand.push(j);
+      }
+
+      if (animState.pipeY <= 0) {
+        scene.remove(animObjects.pipeTemp);
+        animObjects.pipeTemp = null;
+        groups.inclinometerPipe.visible = true;
+        phase = 'sandFill';
+        timer = 0;
+      }
+    } else if (phase === 'sandFill') {
+      animState.sandFill += dt * 2.5;
+      if (Math.random() < 0.4) {
+        const sGeo = new THREE.SphereGeometry(0.025 + Math.random() * 0.02, 4, 4);
+        const sMat = new THREE.MeshStandardMaterial({ color: 0xd4b896, roughness: 0.95 });
+        const s = new THREE.Mesh(sGeo, sMat);
+        const angle = Math.random() * Math.PI * 2;
+        const radius = 0.2 + Math.random() * 0.3;
+        s.position.set(
+          Math.cos(angle) * radius,
+          -Math.random() * animState.sandFill * 0.8,
+          2 + Math.sin(angle) * radius
+        );
+        s.userData = { vy: -0.5 - Math.random(), life: 0, maxLife: 2 + Math.random() };
+        scene.add(s);
+        animObjects.fallingSand.push(s);
+      }
+
+      if (animState.sandFill >= 13) {
+        phase = 'done';
+        setTimeout(() => {
+          animObjects.fallingSand.forEach(p => scene.remove(p));
+          animObjects.fallingSand = [];
+        }, 1500);
+      }
+    }
+
+    // 更新砂粒子
+    animObjects.fallingSand.forEach(p => {
+      if (!p.userData || !p.userData.vy) return;
+      p.userData.life += dt;
+      if (p.userData.life > p.userData.maxLife) { p.visible = false; return; }
+      p.position.y += p.userData.vy * dt;
+    });
+
+    if (phase !== 'done') animationTimeline = requestAnimationFrame(tick);
+  }
+  tick();
+}
+
+// 步骤2：传感器逐个下放
+function animateStep2() {
+  animState.sensorDropY = 2;
+  animState.sensorIdx = 0;
+  const depths = [-1.5, -3.5, -5.5, -7.5, -9.5, -11];
+  const colors = [0x059669, 0x0891b2, 0x2563eb, 0x7c3aed, 0xc026d3, 0xea580c];
+  let phase = 'dropping'; // dropping -> pause -> next -> done
+  let timer = 0;
+
+  isAutoPlaying = true;
+  updatePlayBtn(true);
+
+  // 隐藏已有传感器
+  groups.sensors.children.forEach(c => { if (c.name && c.name.startsWith('sensor_')) c.visible = false; });
+
+  // 创建临时下放传感器
+  const tmpGroup = new THREE.Group();
+  const bGeo = new THREE.CylinderGeometry(0.08, 0.08, 0.4, 12);
+  const bMat = new THREE.MeshStandardMaterial({ color: colors[0], roughness: 0.3, metalness: 0.4, emissive: colors[0], emissiveIntensity: 0.3 });
+  tmpGroup.add(new THREE.Mesh(bGeo, bMat));
+  tmpGroup.position.set(0, 2, 2);
+  scene.add(tmpGroup);
+  animObjects.sensorTemp = tmpGroup;
+
+  function tick() {
+    if (!isAutoPlaying || currentView !== 'step2') {
+      scene.remove(tmpGroup);
+      groups.sensors.children.forEach(c => { if (c.name && c.name.startsWith('sensor_')) c.visible = true; });
+      return;
+    }
+    const dt = 0.016;
+    timer += dt;
+
+    if (phase === 'dropping') {
+      const targetY = depths[animState.sensorIdx];
+      tmpGroup.position.y -= dt * 2;
+
+      if (tmpGroup.position.y <= targetY) {
+        tmpGroup.position.y = targetY;
+        phase = 'pause';
+        timer = 0;
+
+        // 显示对应传感器
+        const sName = `sensor_${animState.sensorIdx}`;
+        const sensor = groups.sensors.children.find(c => c.name === sName);
+        if (sensor) {
+          sensor.visible = true;
+          sensor.scale.set(0, 0, 0);
+          animateScale(sensor, 1, 300);
+        }
+      }
+    } else if (phase === 'pause') {
+      if (timer > 0.5) {
+        animState.sensorIdx++;
+        if (animState.sensorIdx >= depths.length) {
+          phase = 'done';
+          scene.remove(tmpGroup);
+          animObjects.sensorTemp = null;
+        } else {
+          // 更新临时传感器颜色
+          tmpGroup.children[0].material.color.setHex(colors[animState.sensorIdx]);
+          tmpGroup.children[0].material.emissive.setHex(colors[animState.sensorIdx]);
+          tmpGroup.position.y = 2;
+          phase = 'dropping';
+        }
+      }
+    }
+
+    if (phase !== 'done') animationTimeline = requestAnimationFrame(tick);
+  }
+  tick();
+}
+
+// 步骤3：线缆从管底引出 + 采集箱滑入（一体化）
+function animateStep3() {
+  let timer = 0;
+  let phase = 'cableGrow'; // cableGrow -> boxSlide -> done
+
+  isAutoPlaying = true;
+  updatePlayBtn(true);
+
+  // 隐藏现有线缆和采集箱，创建临时生长线缆
+  groups.cables.visible = false;
+  groups.dataBox.visible = false;
+  groups.dataBox.position.x = 6; // 采集箱从远处滑入
+  const tmpCables = new THREE.Group();
+  scene.add(tmpCables);
+
+  const cableColor = 0x555566;
+  let growProgress = 0; // 0~1 垂直段，1~2 水平段
+
+  function tick() {
+    if (!isAutoPlaying || currentView !== 'step3') {
+      scene.remove(tmpCables);
+      groups.cables.visible = true;
+      groups.dataBox.visible = true;
+      groups.dataBox.position.x = 1.2;
+      return;
+    }
+    const dt = 0.016;
+    timer += dt;
+
+    if (phase === 'cableGrow') {
+      growProgress += dt * 0.4;
+
+      // 清除旧的临时线缆
+      while (tmpCables.children.length > 0) tmpCables.remove(tmpCables.children[0]);
+
+      if (growProgress <= 1) {
+        // 垂直段生长（从管口向下延伸）
+        const maxDepth = 11;
+        const currentDepth = growProgress * maxDepth;
+        const pts = [];
+        for (let y = 0.3; y >= -currentDepth; y -= 0.3) pts.push(new THREE.Vector3(0.18, y, 2));
+        if (pts.length < 2) pts.push(new THREE.Vector3(0.18, -currentDepth, 2));
+        const curve = new THREE.CatmullRomCurve3(pts);
+        const geo = new THREE.TubeGeometry(curve, Math.max(2, pts.length * 2), 0.025, 8, false);
+        tmpCables.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: cableColor, roughness: 0.4, metalness: 0.3 })));
+      } else {
+        // 垂直段完整 + 水平段生长
+        const vPts = [];
+        for (let y = 0.3; y >= -11; y -= 0.3) vPts.push(new THREE.Vector3(0.18, y, 2));
+        const vCurve = new THREE.CatmullRomCurve3(vPts);
+        const vGeo = new THREE.TubeGeometry(vCurve, 40, 0.025, 8, false);
+        tmpCables.add(new THREE.Mesh(vGeo, new THREE.MeshStandardMaterial({ color: cableColor, roughness: 0.4, metalness: 0.3 })));
+
+        // 水平段逐渐延伸（箱外+箱内穿透，两段分开渲染）
+        const hProgress = Math.min(growProgress - 1, 1);
+        // 箱外段
+        const hOutPts = [
+          new THREE.Vector3(0.18, 0.4, 2),
+          new THREE.Vector3(0.18 + 0.17 * hProgress, 0.4 + 0.03 * hProgress, 2 + 0.1 * hProgress),
+          new THREE.Vector3(0.18 + 0.37 * hProgress, 0.4 + 0.03 * hProgress, 2 + 0.3 * hProgress),
+          new THREE.Vector3(0.18 + 0.52 * hProgress, 0.4 - 0.05 * hProgress, 2 + 0.6 * hProgress),
+          new THREE.Vector3(0.18 + 0.62 * hProgress, 0.3, 2 + 1.0 * hProgress)
+        ];
+        const hOutCurve = new THREE.CatmullRomCurve3(hOutPts);
+        const hOutGeo = new THREE.TubeGeometry(hOutCurve, 20, 0.03, 8, false);
+        tmpCables.add(new THREE.Mesh(hOutGeo, new THREE.MeshStandardMaterial({ color: cableColor, roughness: 0.4, metalness: 0.3 })));
+        // 箱内穿透段（hProgress > 0.5 时开始进入箱体区域）
+        if (hProgress > 0.5) {
+          const inP = (hProgress - 0.5) * 2; // 0~1
+          const hInPts = [
+            new THREE.Vector3(0.75, 0.3, 3.0),
+            new THREE.Vector3(0.75 + 0.45 * inP, 0.3, 3.0),
+            new THREE.Vector3(0.75 + 0.9 * inP, 0.3, 3.0)
+          ];
+          const hInCurve = new THREE.CatmullRomCurve3(hInPts);
+          const hInGeo = new THREE.TubeGeometry(hInCurve, 12, 0.035, 8, false);
+          const hInMesh = new THREE.Mesh(hInGeo, new THREE.MeshStandardMaterial({ color: cableColor, roughness: 0.4, metalness: 0.3, transparent: true, opacity: 0.9 }));
+          hInMesh.renderOrder = 1;
+          hInMesh.material.depthTest = false;
+          tmpCables.add(hInMesh);
+        }
+      }
+
+      if (growProgress >= 2) {
+        // 线缆生长完毕，切换到采集箱滑入
+        scene.remove(tmpCables);
+        groups.cables.visible = true;
+        groups.dataBox.visible = true;
+        groups.dataBox.position.x = 6;
+        phase = 'boxSlide';
+        timer = 0;
+      }
+    } else if (phase === 'boxSlide') {
+      // 采集箱从远处滑入
+      const boxX = groups.dataBox.position.x - dt * 1.5;
+      if (boxX <= 1.2) {
+        groups.dataBox.position.x = 1.2;
+        phase = 'done';
+      } else {
+        groups.dataBox.position.x = boxX;
+      }
+    }
+
+    if (phase !== 'done') animationTimeline = requestAnimationFrame(tick);
+  }
+  tick();
+}
+
+// 步骤5（现为step4）：校准脉冲
+function animateStep5() {
+  animState.calibrationPulse = 0;
+  let timer = 0;
+  let phase = 'pulse';
+  let ringCount = 0;
+
+  isAutoPlaying = true;
+  updatePlayBtn(true);
+
+  const depths = [-1.5, -3.5, -5.5, -7.5, -9.5, -11];
+
+  function createRing(y) {
+    const rGeo = new THREE.TorusGeometry(0.1, 0.015, 8, 24);
+    const rMat = new THREE.MeshBasicMaterial({ color: 0x059669, transparent: true, opacity: 0.8 });
+    const ring = new THREE.Mesh(rGeo, rMat);
+    ring.position.set(0, y, 2);
+    ring.rotation.x = Math.PI / 2;
+    ring.userData = { age: 0 };
+    scene.add(ring);
+    animObjects.calibrationRings.push(ring);
+    ringCount++;
+  }
+
+  function tick() {
+    if (!isAutoPlaying || currentView !== 'step4') {
+      animObjects.calibrationRings.forEach(r => scene.remove(r));
+      animObjects.calibrationRings = [];
+      return;
+    }
+    const dt = 0.016;
+    timer += dt;
+
+    // 依次在每个传感器位置创建脉冲环
+    const idx = Math.floor(timer * 0.8);
+    if (idx < depths.length && Math.floor((timer - dt) * 0.8) < idx) {
+      createRing(depths[idx]);
+    }
+
+    // 更新脉冲环动画
+    animObjects.calibrationRings.forEach(ring => {
+      ring.userData.age += dt;
+      const s = 1 + ring.userData.age * 2;
+      ring.scale.set(s, s, s);
+      ring.material.opacity = Math.max(0, 0.8 - ring.userData.age * 0.5);
+    });
+
+    if (timer > depths.length * 1.5 + 2) {
+      phase = 'done';
+      setTimeout(() => {
+        animObjects.calibrationRings.forEach(r => scene.remove(r));
+        animObjects.calibrationRings = [];
+      }, 1000);
+    }
+
+    if (phase !== 'done') animationTimeline = requestAnimationFrame(tick);
+  }
+  tick();
+}
+
+function animateScale(obj, target, duration) {
+  const start = performance.now();
+  const from = obj.scale.x;
+  function step(now) {
+    const t = Math.min((now - start) / duration, 1);
+    const e = 1 - Math.pow(1 - t, 3);
+    obj.scale.setScalar(from + (target - from) * e);
+    if (t < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+function updatePlayBtn(playing) {
+  const btn = document.getElementById('play-btn');
+  if (playing) {
+    btn.classList.add('playing');
+    document.getElementById('play-icon').textContent = '⏸';
+    document.getElementById('play-text').textContent = '暂停动画';
+  } else {
+    btn.classList.remove('playing');
+    document.getElementById('play-icon').textContent = '▶';
+    document.getElementById('play-text').textContent = '播放动画';
+  }
+}
+
+window.toggleAnimation = function() {
+  if (isAutoPlaying) {
+    isAutoPlaying = false;
+    updatePlayBtn(false);
+    stopAllAnimations();
+    // 恢复所有对象
+    groups.inclinometerPipe.visible = true;
+    groups.sensors.children.forEach(c => c.visible = true);
+    groups.dataBox.position.x = 1.2;
+    if (animObjects.pipeTemp) { scene.remove(animObjects.pipeTemp); animObjects.pipeTemp = null; }
+    if (animObjects.sensorTemp) { scene.remove(animObjects.sensorTemp); animObjects.sensorTemp = null; }
+    animObjects.fallingSand.forEach(p => scene.remove(p));
+    animObjects.fallingSand = [];
+    animObjects.dirtParticles.forEach(p => scene.remove(p));
+    animObjects.dirtParticles = [];
+    animObjects.calibrationRings.forEach(r => scene.remove(r));
+    animObjects.calibrationRings = [];
+  } else {
+    startStepAnimation(currentView);
+  }
+};
+
+// ============================================================
+// 视角切换
+// ============================================================
+function setCameraFor(view) {
+  controls.enableDamping = true;
+  stopAllAnimations();
+
+  switch (view) {
+    case 'overview':
+      animateCamera({ x: 12, y: 8, z: 14 }, { x: 0, y: -3, z: 0 });
+      showGroups({ pipe: true, wall: true });
+      break;
+    case 'step1a':
+      // 正面偏右，侧面剖视，看到钻孔机从地面钻到12m深
+      animateCamera({ x: 8, y: -2, z: 9 }, { x: 0, y: -6, z: 2 });
+      showGroups({ wall: true });
+      setTimeout(() => startStepAnimation('step1a'), 900);
+      break;
+    case 'step1b':
+      // 侧面剖视，看到测斜管从地面下放到12m深+回填砂
+      animateCamera({ x: 7, y: -3, z: 9 }, { x: 0, y: -6, z: 2 });
+      showGroups({ pipe: true, wall: true });
+      setTimeout(() => startStepAnimation('step1b'), 900);
+      break;
+    case 'step2':
+      // 侧面剖视，看到传感器在管内逐个下放
+      animateCamera({ x: 6, y: -3, z: 8 }, { x: 0, y: -6, z: 2 });
+      showGroups({ pipe: true, sensors: true });
+      setTimeout(() => startStepAnimation('step2'), 900);
+      break;
+    case 'step3':
+      // 侧面看线缆引出 + 采集箱就位
+      animateCamera({ x: 5, y: 1, z: 9 }, { x: 1.5, y: 0.3, z: 2.8 });
+      showGroups({ pipe: true, cables: true, box: true });
+      setTimeout(() => startStepAnimation('step3'), 900);
+      break;
+    case 'step4':
+      // 正面剖视，看到校准脉冲
+      animateCamera({ x: 6, y: -3, z: 8 }, { x: 0, y: -5, z: 2 });
+      showGroups({ pipe: true, sensors: true, curve: true });
+      setTimeout(() => startStepAnimation('step4'), 900);
+      break;
+    case 'params':
+      animateCamera({ x: 10, y: 3, z: 10 }, { x: 2, y: 0, z: 2 });
+      showGroups({ pipe: true, sensors: true, box: true });
+      break;
+    case 'warnings':
+      animateCamera({ x: 8, y: 4, z: 10 }, { x: 0, y: -3, z: 2 });
+      showGroups({ pipe: true, wall: true, sensors: true });
+      break;
+  }
+}
+
+function animateCamera(tp, tl) {
+  const sp = camera.position.clone(), st = controls.target.clone();
+  const ep = new THREE.Vector3(tp.x, tp.y, tp.z);
+  const el = new THREE.Vector3(tl.x, tl.y, tl.z);
+  const dur = 800, t0 = Date.now();
+  function step() {
+    const t = Math.min((Date.now() - t0) / dur, 1);
+    const e = t < 0.5 ? 2*t*t : -1 + (4 - 2*t)*t;
+    camera.position.lerpVectors(sp, ep, e);
+    controls.target.lerpVectors(st, el, e);
+    controls.update();
+    if (t < 1) requestAnimationFrame(step);
+  }
+  step();
+}
+
+function showGroups(o) {
+  groups.inclinometerPipe.visible = !!o.pipe;
+  groups.soil.visible = !!o.soil;
+  groups.pileWall.visible = !!o.wall;
+  groups.sensors.visible = !!o.sensors;
+  groups.cables.visible = !!o.cables;
+  groups.dataBox.visible = !!o.box;
+  groups.displacementCurve.visible = !!o.curve;
+  groups.dataBox.position.x = 1.2;
+}
+
+// ============================================================
+// 导航
+// ============================================================
+const titles = {
+  overview:'配件清单与原理',
+  step1a:'钻孔成孔',
+  step1b:'预埋测斜管',
+  step2:'下放自动化测斜传感器',
+  step3:'线缆布设与采集供电系统',
+  step4:'零点校准',
+  params:'参数设置',
+  warnings:'安装禁忌与注意事项'
+};
+const indicators = {
+  overview:'概览',
+  step1a:'步骤 1/5',
+  step1b:'步骤 2/5',
+  step2:'步骤 3/5',
+  step3:'步骤 4/5',
+  step4:'步骤 5/5',
+  params:'设置',
+  warnings:'注意事项'
+};
+
+window.goTo = function(id) {
+  currentView = id;
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.id === id));
+  document.querySelectorAll('.step-detail').forEach(el => el.classList.toggle('active', el.id === `detail-${id}`));
+  document.getElementById('detail-title').textContent = titles[id] || '';
+  document.getElementById('detail-step-indicator').textContent = indicators[id] || '';
+  const steps = ['overview','step1a','step1b','step2','step3','step4','params','warnings'];
+  const idx = steps.indexOf(id);
+  document.getElementById('progress-fill').style.width = ((idx+1)/steps.length*100) + '%';
+  document.getElementById('status-text').textContent = `当前：${titles[id]}`;
+  setCameraFor(id);
+
+  // 参数设置和注意事项用弹窗
+  if (id === 'params') {
+    openModal('params');
+  } else if (id === 'warnings') {
+    openModal('warnings');
+  }
+};
+
+// ============================================================
+// 弹窗控制
+// ============================================================
+function openModal(type) {
+  const overlay = document.getElementById('modal-overlay');
+  const paramsBox = document.getElementById('modal-params');
+  const warningsBox = document.getElementById('modal-warnings');
+  const minimized = document.getElementById('modal-minimized');
+  const minText = document.getElementById('modal-minimized-text');
+
+  overlay.style.display = 'flex';
+  minimized.style.display = 'none';
+
+  if (type === 'params') {
+    paramsBox.style.display = 'flex';
+    warningsBox.style.display = 'none';
+    minText.textContent = '参数配置';
+  } else {
+    paramsBox.style.display = 'none';
+    warningsBox.style.display = 'flex';
+    minText.textContent = '安装禁忌与注意事项';
+  }
+}
+
+window.minimizeModal = function() {
+  const overlay = document.getElementById('modal-overlay');
+  const paramsBox = document.getElementById('modal-params');
+  const warningsBox = document.getElementById('modal-warnings');
+  const minimized = document.getElementById('modal-minimized');
+
+  paramsBox.style.display = 'none';
+  warningsBox.style.display = 'none';
+  overlay.style.display = 'none';
+  minimized.style.display = 'flex';
+};
+
+window.restoreModal = function() {
+  const overlay = document.getElementById('modal-overlay');
+  const minimized = document.getElementById('modal-minimized');
+  const paramsBox = document.getElementById('modal-params');
+  const warningsBox = document.getElementById('modal-warnings');
+  const minText = document.getElementById('modal-minimized-text');
+
+  minimized.style.display = 'none';
+  overlay.style.display = 'flex';
+
+  if (minText.textContent === '安装禁忌与注意事项') {
+    paramsBox.style.display = 'none';
+    warningsBox.style.display = 'flex';
+  } else {
+    paramsBox.style.display = 'flex';
+    warningsBox.style.display = 'none';
+  }
+};
+
+window.closeModal = function() {
+  const overlay = document.getElementById('modal-overlay');
+  const paramsBox = document.getElementById('modal-params');
+  const warningsBox = document.getElementById('modal-warnings');
+  const minimized = document.getElementById('modal-minimized');
+
+  overlay.style.display = 'none';
+  paramsBox.style.display = 'none';
+  warningsBox.style.display = 'none';
+  minimized.style.display = 'none';
+};
+
+window.completeParams = function() {
+  // 关闭参数设置弹窗，打开安装禁忌弹窗
+  openModal('warnings');
+  // 同步导航高亮
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.id === 'warnings'));
+  document.getElementById('detail-title').textContent = '安装禁忌与注意事项';
+  document.getElementById('detail-step-indicator').textContent = '注意事项';
+  document.getElementById('status-text').textContent = '当前：安装禁忌与注意事项';
+  currentView = 'warnings';
+  // 更新进度条
+  const steps = ['overview','step1a','step1b','step2','step3','step4','params','warnings'];
+  const idx = 7;
+  document.getElementById('progress-fill').style.width = ((idx+1)/steps.length*100) + '%';
+};
+
+// ============================================================
+// 窗口
+// ============================================================
+function onResize() {
+  const c = document.getElementById('view-area');
+  camera.aspect = c.clientWidth / c.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(c.clientWidth, c.clientHeight);
+}
+
+// ============================================================
+// 动画循环
+// ============================================================
+function animate() {
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+  controls.update();
+
+  // 传感器呼吸灯
+  if (groups.sensors.visible) {
+    groups.sensors.children.forEach((c, i) => {
+      if (c.isGroup && c.children[0] && c.children[0].material) {
+        c.children[0].material.emissiveIntensity = 0.15 + Math.sin(t * 2 + i * 0.8) * 0.1;
+      }
+    });
+  }
+
+  // 天线闪烁
+  if (groups.dataBox.visible) {
+    groups.dataBox.children.forEach(c => {
+      if (c.material && c.material.emissive && c.material.color && c.material.color.r > 0.8 && c.material.color.g < 0.3) {
+        c.material.emissiveIntensity = 0.3 + Math.sin(t * 3) * 0.3;
+      }
+    });
+  }
+
+  // 位移曲线脉动
+  if (groups.displacementCurve.visible) {
+    groups.displacementCurve.children.forEach(c => {
+      if (c.material && c.material.emissiveIntensity !== undefined && c.material.color && c.material.color.r > 0.8) {
+        c.material.emissiveIntensity = 0.2 + Math.sin(t * 2.5) * 0.15;
+      }
+    });
+  }
+
+  renderer.render(scene, camera);
+}
+
+initThree();
 </script>
 </body>
 </html>
